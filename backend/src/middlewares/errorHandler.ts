@@ -2,11 +2,29 @@ import { Request, Response, NextFunction } from "express";
 import mongoose from "mongoose";
 import { HttpError } from "../utils/http";
 
-export const errorHandler = (err: Error, _req: Request, res: Response, _next: NextFunction) => {
-  if (err instanceof HttpError) return res.status(err.status).json({ message: err.message, details: err.details });
-  if (err instanceof mongoose.Error.ValidationError || err instanceof mongoose.Error.CastError) return res.status(400).json({ message: "Dữ liệu không hợp lệ", details: err.message });
-  if ((err as Error & { code?: number }).code === 11000) return res.status(409).json({ message: "Khung giờ này đã có người đặt" });
-  if ((err as Error & { type?: string }).type === "entity.parse.failed") return res.status(400).json({ message: "Nội dung JSON không hợp lệ" });
+export const errorHandler = (
+  err: any,
+  _req: Request,
+  res: Response,
+  _next: NextFunction
+) => {
+  // Trùng giá trị duy nhất (ví dụ email)
+  if (err.code === 11000) {
+    const field = Object.keys(err.keyPattern || {})[0] || "Dữ liệu";
+    return res.status(409).json({ message: `${field} đã tồn tại` });
+  }
+  // Lỗi kiểm tra dữ liệu của Mongoose
+  if (err.name === "ValidationError") {
+    return res.status(400).json({ message: err.message });
+  }
+  // Mã (id) sai định dạng
+  if (err.name === "CastError") {
+    return res.status(400).json({ message: "Mã (id) không hợp lệ" });
+  }
+  if (err.status) {
+    return res.status(err.status).json({ message: err.message, details: err.details });
+  }
+
   console.error(err);
-  return res.status(500).json({ message: "Lỗi server" });
+  res.status(err.statusCode || 500).json({ message: err.message || "Lỗi server" });
 };

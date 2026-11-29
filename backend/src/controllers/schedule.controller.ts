@@ -1,23 +1,38 @@
 import { Request, Response } from "express";
 import Schedule from "../models/Schedule";
+import Doctor from "../models/Doctor";
 import Appointment from "../models/Appointment";
-import { checkOwner } from "../middlewares/auth";
 import { HttpError } from "../utils/http";
 import { objectId } from "../utils/validation";
 import { appointmentTime, formatTime, minutes, parseDate, today } from "../utils/time";
 import { requireDoctor } from "../services/slots";
 import { withDoctorLock } from "../services/doctorLock";
 
+// JWT xác thực User; hồ sơ Doctor có ID riêng nên tra cứu theo user._id.
+async function doctorIdForRequest(req: Request, requestedId?: unknown): Promise<string> {
+  if (req.user!.role === "admin") return objectId(requestedId, "ID bác sĩ");
+  const doctor = await Doctor.findOne({ user: req.user!._id }).select("_id").lean();
+  if (!doctor) throw new HttpError(403, "Tài khoản chưa được liên kết với hồ sơ bác sĩ");
+  if (requestedId !== undefined && String(requestedId) !== String(doctor._id)) throw new HttpError(403, "Bác sĩ chỉ được thao tác dữ liệu của mình");
+  return String(doctor._id);
+}
+
+async function checkScheduleOwner(req: Request, doctorId: unknown): Promise<void> {
+  if (req.user!.role === "admin") return;
+  const ownDoctorId = await doctorIdForRequest(req);
+  if (ownDoctorId !== String(doctorId)) throw new HttpError(403, "Bác sĩ chỉ được thao tác dữ liệu của mình");
+}
+
 export async function getSchedules(req: Request, res: Response) {
   const filter: Record<string, unknown> = {};
   if (req.query.doctor !== undefined) {
     filter.doctor = objectId(req.query.doctor, "ID bác sĩ");
-    checkOwner(req.user!, filter.doctor);
+    await checkScheduleOwner(req, filter.doctor);
   }
   // Bác sĩ luôn bị giới hạn theo ID trong token, không lấy ID tùy ý từ query.
-  if (req.user!.role === "doctor") filter.doctor = req.user!.doctorId;
+  if (req.user!.role === "doctor") filter.doctor = await doctorIdForRequest(req);
   if (req.query.date !== undefined) filter.date = parseDate(req.query.date);
-  res.json(await Schedule.find(filter).populate("doctor", "name specialty").sort({ date: 1, startTime: 1 }));
+  res.json(await Schedule.find(filter).populate({ path: "doctor", select: "user specialty", populate: [{ path: "user", select: "name" }, { path: "specialty", select: "name" }] }).sort({ date: 1, startTime: 1 }));
 }
 
 function validatePeriod(date: Date, startTime: unknown, endTime: unknown) {
@@ -57,8 +72,7 @@ async function protectAppointments(doctor: string, date: Date, except?: string, 
 }
 
 export async function createSchedule(req: Request, res: Response) {
-  const doctor = req.user!.role === "doctor" ? req.user!.doctorId! : objectId(req.body.doctor, "ID bác sĩ");
-  if (req.body.doctor !== undefined) checkOwner(req.user!, objectId(req.body.doctor, "ID bác sĩ"));
+  const doctor = await doctorIdForRequest(req, req.body.doctor);
   const date = parseDate(req.body.date);
   const { startTime, endTime } = req.body;
   validatePeriod(date, startTime, endTime);
@@ -75,7 +89,7 @@ export async function updateSchedule(req: Request, res: Response) {
   const id = objectId(req.params.id);
   const original = await Schedule.findById(id);
   if (!original) throw new HttpError(404, "Không tìm thấy ca làm việc");
-  checkOwner(req.user!, original.doctor);
+  await checkScheduleOwner(req, original.doctor);
   if (req.body.doctor !== undefined && objectId(req.body.doctor) !== String(original.doctor)) {
     throw new HttpError(400, "Không được đổi bác sĩ của ca; hãy tạo ca mới");
   }
@@ -100,7 +114,7 @@ export async function deleteSchedule(req: Request, res: Response) {
   const id = objectId(req.params.id);
   const original = await Schedule.findById(id);
   if (!original) throw new HttpError(404, "Không tìm thấy ca làm việc");
-  checkOwner(req.user!, original.doctor);
+  await checkScheduleOwner(req, original.doctor);
   await withDoctorLock(String(original.doctor), async () => {
     const schedule = await Schedule.findById(id);
     if (!schedule) throw new HttpError(404, "Không tìm thấy ca làm việc");
