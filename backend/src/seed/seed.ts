@@ -5,8 +5,6 @@ import Specialty from "../models/Specialty";
 import Doctor from "../models/Doctor";
 import Appointment from "../models/Appointment";
 
-// giai đoạn 1: dùng model Doctor hiện có trên main { name, specialty (chuỗi), phone, description }.
-
 const PASSWORD = "123456"; // mật khẩu chung cho mọi tài khoản mẫu, model User của bình tự băm trong pre("save")
 
 // nhãn ngày 00:00 UTC của (hôm nay theo giờ VN + n ngày), cùng quy ước với trường date của Appointment
@@ -63,17 +61,29 @@ async function main() {
     { name: "Da liễu", description: "Các bệnh về da, tóc, móng" },
   ]);
 
-  // ĐỔI THEO B: hiện Doctor là { name, specialty (chuỗi tên chuyên khoa), phone, description }
-  const doctors = await Doctor.create(
-    ["BS. Phạm Quốc Dũng", "BS. Hoàng Thu Hà", "BS. Đỗ Gia Huy"].map(
-      (name, i) => ({
-        name,
-        specialty: specialties[i].name,
-        phone: `09100000${i + 1}0`,
+  // mỗi bác sĩ cần một tài khoản User (role doctor), rồi hồ sơ Doctor trỏ tới tài khoản đó
+  const doctors: any[] = [];
+  for (const [i, name] of [
+    "BS. Phạm Quốc Dũng",
+    "BS. Hoàng Thu Hà",
+    "BS. Đỗ Gia Huy",
+  ].entries()) {
+    const user = await User.create({
+      name,
+      email: `bacsi${i + 1}@test.com`,
+      password: PASSWORD,
+      phone: `09100000${i + 1}0`,
+      role: "doctor",
+    });
+    doctors.push(
+      await Doctor.create({
+        user: user._id,
+        specialty: specialties[i]._id,
+        experience: 5 + i * 3,
         description: `Bác sĩ ${specialties[i].name}`,
       }),
-    ),
-  );
+    );
+  }
 
   // lịch hẹn mẫu ở đủ 4 trạng thái. Mỗi (bác sĩ, ngày, giờ) là duy nhất để không vướng index chống trùng.
   const mk = (
@@ -107,7 +117,7 @@ async function main() {
 
   console.log("Seed xong. Mật khẩu chung: " + PASSWORD);
   console.log(
-    `  admin: ${admin.email} | bệnh nhân: benhnhan1@test.com, benhnhan2@test.com, benhnhan3@test.com`,
+    `  admin: ${admin.email} | bệnh nhân: benhnhan1@test.com, benhnhan2@test.com, benhnhan3@test.com | bác sĩ: bacsi1@test.com, bacsi2@test.com, bacsi3@test.com`,
   );
   await mongoose.disconnect();
 }
