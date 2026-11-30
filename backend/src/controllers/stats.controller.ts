@@ -18,7 +18,14 @@ export async function getStats(_req: Request, res: Response) {
     // đếm số lịch theo từng trạng thái bằng một truy vấn aggregate
     Appointment.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
     Appointment.find({ date: todayLabel() })
-      .populate("doctor")
+      .populate({
+        path: "doctor",
+        select: "user specialty",
+        populate: [
+          { path: "user", select: "name" },
+          { path: "specialty", select: "name" },
+        ],
+      })
       .sort({ timeSlot: 1 }),
   ]);
 
