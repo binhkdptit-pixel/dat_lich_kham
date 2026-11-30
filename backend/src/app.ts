@@ -12,7 +12,12 @@ import statsRoutes from "./routes/stats.routes";
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL }));
+// CLIENT_URL có thể gồm nhiều địa chỉ, cách nhau bằng dấu phẩy (ví dụ link Vercel và localhost)
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 app.use("/api/specialties", specialtyRoutes);
 
