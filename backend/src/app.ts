@@ -8,8 +8,9 @@ import userRoutes from "./routes/user.routes";
 import { notFound } from "./middlewares/notFound";
 import { errorHandler } from "./middlewares/errorHandler";
 import specialtyRoutes from "./routes/specialty.routes";
-import scheduleRoutes from "./routes/schedule.routes";
+
 import bookingRoutes from "./routes/booking.routes";
+import scheduleRoutes from "./routes/schedule.routes";
 
 const app = express();
 
