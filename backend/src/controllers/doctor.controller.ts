@@ -4,6 +4,9 @@ import User from "../models/User";
 import Doctor from "../models/Doctor";
 import Specialty from "../models/Specialty";
 import Appointment from "../models/Appointment";
+import { getAvailableSlots, requireDoctor } from "../services/slots";
+import { objectId } from "../utils/validation";
+import { parseDate } from "../utils/time";
 
 const DUPLICATE_KEY = 11000;
 const isDuplicateKey = (err: unknown) => (err as { code?: number })?.code === DUPLICATE_KEY;
@@ -41,6 +44,14 @@ export const getDoctorById = async (req: Request, res: Response, next: NextFunct
   } catch (err) {
     next(err);
   }
+};
+
+// API công khai chỉ trả về giờ còn trống, không trả dữ liệu riêng của bệnh nhân.
+export const getDoctorSlots = async (req: Request, res: Response) => {
+  const doctor = objectId(req.params.id, "ID bác sĩ");
+  const date = parseDate(req.query.date);
+  await requireDoctor(doctor);
+  res.json({ doctor, date: req.query.date, slotMinutes: 30, ...await getAvailableSlots(doctor, date) });
 };
 
 // POST /api/doctors (admin): tạo tài khoản User (role doctor) rồi tạo hồ sơ Doctor
