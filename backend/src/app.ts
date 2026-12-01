@@ -8,6 +8,7 @@ import userRoutes from "./routes/user.routes";
 import { notFound } from "./middlewares/notFound";
 import { errorHandler } from "./middlewares/errorHandler";
 import specialtyRoutes from "./routes/specialty.routes";
+import bookingRoutes from "./routes/booking.routes";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/doctors", doctorRoutes);
+app.use("/api/appointments", bookingRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/users", userRoutes);
 
