@@ -9,10 +9,16 @@ import { notFound } from "./middlewares/notFound";
 import { errorHandler } from "./middlewares/errorHandler";
 import specialtyRoutes from "./routes/specialty.routes";
 import scheduleRoutes from "./routes/schedule.routes";
+import bookingRoutes from "./routes/booking.routes";
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL }));
+// CLIENT_URL có thể gồm nhiều địa chỉ, cách nhau bằng dấu phẩy (ví dụ link Vercel và localhost)
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 app.use("/api/specialties", specialtyRoutes);
 
@@ -20,6 +26,7 @@ app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/doctors", doctorRoutes);
+app.use("/api/appointments", bookingRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/schedules", scheduleRoutes);
 app.use("/api/users", userRoutes);
