@@ -8,6 +8,7 @@ import userRoutes from "./routes/user.routes";
 import { notFound } from "./middlewares/notFound";
 import { errorHandler } from "./middlewares/errorHandler";
 import specialtyRoutes from "./routes/specialty.routes";
+import statsRoutes from "./routes/stats.routes";
 
 import bookingRoutes from "./routes/booking.routes";
 import scheduleRoutes from "./routes/schedule.routes";
@@ -29,10 +30,11 @@ app.use("/api/auth", authRoutes);
 app.use("/api/doctors", doctorRoutes);
 app.use("/api/appointments", bookingRoutes);
 app.use("/api/appointments", appointmentRoutes);
+app.use("/api/stats", statsRoutes);
 app.use("/api/schedules", scheduleRoutes);
 app.use("/api/users", userRoutes);
 
-// Phải đặt sau tất cả route
+// phải đặt sau tất cả route
 app.use(notFound);
 app.use(errorHandler);
 
