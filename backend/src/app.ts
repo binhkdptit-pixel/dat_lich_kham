@@ -1,6 +1,9 @@
+//File lắp ứng dụng Express và gắn các nhóm URL.
+
+
 import "express-async-errors";
-import express from "express";
-import cors from "cors";
+import express from "express";         //express tạo app
+import cors from "cors";                //cors cho phép frontend gọi API
 import authRoutes from "./routes/auth.routes";
 import doctorRoutes from "./routes/doctor.routes";
 import appointmentRoutes from "./routes/appointment.routes";
@@ -13,15 +16,15 @@ import statsRoutes from "./routes/stats.routes";
 import bookingRoutes from "./routes/booking.routes";
 import scheduleRoutes from "./routes/schedule.routes";
 
-const app = express();
+const app = express();       //express() tạo ứng dụng
 
 // CLIENT_URL có thể gồm nhiều địa chỉ, cách nhau bằng dấu phẩy (ví dụ link Vercel và localhost)
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
   .map((o) => o.trim())
   .filter(Boolean);
-app.use(cors({ origin: allowedOrigins }));
-app.use(express.json());
+app.use(cors({ origin: allowedOrigins }));      //cors thiết lập địa chỉ frontend được phép
+app.use(express.json());                        //express.json() biến JSON body thành req.body
 app.use("/api/specialties", specialtyRoutes);
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
