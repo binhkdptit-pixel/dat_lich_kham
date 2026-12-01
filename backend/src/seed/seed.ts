@@ -4,6 +4,7 @@ import User from "../models/User";
 import Specialty from "../models/Specialty";
 import Doctor from "../models/Doctor";
 import Appointment from "../models/Appointment";
+import Schedule from "../models/Schedule";
 
 const PASSWORD = "123456"; // mật khẩu chung cho mọi tài khoản mẫu, model User của bình tự băm trong pre("save")
 
@@ -26,7 +27,9 @@ async function main() {
   }
   await mongoose.connect(uri);
   await Promise.all(
-    [User, Specialty, Doctor, Appointment].map((m: any) => m.deleteMany({})),
+    [User, Specialty, Doctor, Schedule, Appointment].map((m: any) =>
+      m.deleteMany({}),
+    ),
   );
 
   // phải dùng create() từng người (chạy pre-save băm mật khẩu). KHÔNG dùng insertMany() cho User.
@@ -84,6 +87,26 @@ async function main() {
       }),
     );
   }
+
+  // ca làm việc 7 ngày tới cho từng bác sĩ
+  await Schedule.create(
+    doctors.flatMap((d) =>
+      Array.from({ length: 7 }, (_, n) => [
+        {
+          doctor: d._id,
+          date: dayLabel(n),
+          startTime: "08:00",
+          endTime: "11:30",
+        },
+        {
+          doctor: d._id,
+          date: dayLabel(n),
+          startTime: "13:30",
+          endTime: "16:30",
+        },
+      ]).flat(),
+    ),
+  );
 
   // lịch hẹn mẫu ở đủ 4 trạng thái. Mỗi (bác sĩ, ngày, giờ) là duy nhất để không vướng index chống trùng.
   const mk = (

@@ -6,6 +6,8 @@ const doctorSchema = new Schema(
     specialty: { type: Types.ObjectId, ref: "Specialty", required: true, index: true },
     experience: { type: Number, min: 0, max: 60, default: 0 }, // số năm kinh nghiệm
     description: { type: String, trim: true, maxlength: 2000, default: "" },
+    // Khóa ngắn hạn để tuần tự hóa thao tác ca làm việc của cùng bác sĩ.
+    scheduleLock: { type: String, select: false },
   },
   { timestamps: true }
 );
