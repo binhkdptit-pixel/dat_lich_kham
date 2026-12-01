@@ -5,6 +5,7 @@ import { authorize } from "../middlewares/authorize";
 import { validate } from "../middlewares/validate";
 import {
   getDoctors,
+  getDoctorSlots,
   getDoctorById,
   createDoctor,
   updateDoctor,
@@ -45,6 +46,7 @@ router.get(
   validate,
   getDoctors
 );
+router.get("/:id/slots", getDoctorSlots);
 router.get("/:id", idRule, validate, getDoctorById);
 router.post("/", auth, authorize("admin"), createRules, validate, createDoctor);
 router.put("/:id", auth, authorize("admin"), idRule, updateRules, validate, updateDoctor);

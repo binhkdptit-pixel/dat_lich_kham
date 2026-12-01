@@ -10,6 +10,9 @@ import { errorHandler } from "./middlewares/errorHandler";
 import specialtyRoutes from "./routes/specialty.routes";
 import statsRoutes from "./routes/stats.routes";
 
+import bookingRoutes from "./routes/booking.routes";
+import scheduleRoutes from "./routes/schedule.routes";
+
 const app = express();
 
 // CLIENT_URL có thể gồm nhiều địa chỉ, cách nhau bằng dấu phẩy (ví dụ link Vercel và localhost)
@@ -25,8 +28,10 @@ app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/doctors", doctorRoutes);
+app.use("/api/appointments", bookingRoutes);
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/schedules", scheduleRoutes);
 app.use("/api/users", userRoutes);
 
 // phải đặt sau tất cả route

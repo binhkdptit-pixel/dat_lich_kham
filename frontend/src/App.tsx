@@ -9,6 +9,7 @@ import DoctorDetail from "./pages/doctors/DoctorDetail";
 
 import AdminLayout from "./layouts/AdminLayout";
 import Dashboard from "./pages/admin/Dashboard";
+import SpecialtyManagement from "./pages/admin/SpecialtyManagement";
 import DoctorManagement from "./pages/admin/DoctorManagement";
 import AppointmentManagement from "./pages/admin/AppointmentManagement";
 import UserManagement from "./pages/admin/UserManagement";
@@ -40,6 +41,7 @@ export default function App() {
       <Route path="/admin" element={<ProtectedRoute roles={["admin"]} />}>
         <Route element={<AdminLayout />}>
           <Route index element={<Dashboard />} />
+          <Route path="chuyen-khoa" element={<SpecialtyManagement />} />
           <Route path="bac-si" element={<DoctorManagement />} />
           <Route path="lich-hen" element={<AppointmentManagement />} />
           <Route path="nguoi-dung" element={<UserManagement />} />

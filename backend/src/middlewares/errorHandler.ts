@@ -1,4 +1,6 @@
 import { Request, Response, NextFunction } from "express";
+import mongoose from "mongoose";
+import { HttpError } from "../utils/http";
 
 export const errorHandler = (
   err: any,
@@ -18,6 +20,9 @@ export const errorHandler = (
   // Mã (id) sai định dạng
   if (err.name === "CastError") {
     return res.status(400).json({ message: "Mã (id) không hợp lệ" });
+  }
+  if (err.status) {
+    return res.status(err.status).json({ message: err.message, details: err.details });
   }
 
   console.error(err);
