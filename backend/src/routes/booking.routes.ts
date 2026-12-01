@@ -2,9 +2,11 @@
 import { Router } from "express";
 import {
   cancelAppointment,
+  createMyAppointment,
   deleteAppointment,
   getAppointmentById,
   getMyAppointments,
+  updateMyAppointment,
 } from "../controllers/booking.controller";
 
 // auth	Middleware của bình --> kiểm tra token JWT, gắn người dùng vào req.user (controller của bạn dùng req.user!._id)
@@ -21,6 +23,7 @@ const router = Router();
 // :id chỉ khớp 24 ký tự hex, để "/my" và "/doctor" (của an) không bị nuốt vào ":id"
 const ID = ":id([0-9a-fA-F]{24})";
 
+router.post("/", auth, authorize("patient"), createMyAppointment);
 router.get("/my", auth, authorize("patient"), getMyAppointments);
 router.get(
   `/${ID}`,
@@ -28,6 +31,7 @@ router.get(
   authorize("patient", "doctor", "admin"),
   getAppointmentById,
 );
+router.put(`/${ID}`, auth, authorize("patient"), updateMyAppointment);
 router.patch(
   `/${ID}/cancel`,
   auth,
