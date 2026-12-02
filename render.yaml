@@ -2,6 +2,7 @@ services:
   - type: web
     name: dat-lich-kham-api
     runtime: node
+    plan: free
     rootDir: backend
     # --include=dev để cài TypeScript khi build, kể cả khi môi trường đặt NODE_ENV=production
     buildCommand: npm install --include=dev && npm run build
