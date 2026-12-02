@@ -1,3 +1,6 @@
+//Controller chính của bốn API ca; đọc request, kiểm tra quyền và phối hợp model/service.  
+
+
 import { Request, Response } from "express";
 import Schedule from "../models/Schedule";
 import Doctor from "../models/Doctor";
@@ -6,23 +9,38 @@ import { HttpError } from "../utils/http";
 import { objectId } from "../utils/validation";
 import { appointmentTime, formatTime, minutes, parseDate, today } from "../utils/time";
 import { requireDoctor } from "../services/slots";
-import { withDoctorLock } from "../services/doctorLock";
+import { withDoctorLock } from "../services/doctorLock";           //withDoctorLock khóa thao tác cùng bác sĩ.
 
 // JWT xác thực User; hồ sơ Doctor có ID riêng nên tra cứu theo user._id.
+//Admin phải gửi ID bác sĩ. Bác sĩ thì tìm Doctor bằng {user: req.user._id}. 
 async function doctorIdForRequest(req: Request, requestedId?: unknown): Promise<string> {
-  if (req.user!.role === "admin") return objectId(requestedId, "ID bác sĩ");
+  if (req.user!.role === "admin"){
+    return objectId(requestedId, "ID bác sĩ")
+  };
   const doctor = await Doctor.findOne({ user: req.user!._id }).select("_id").lean();
-  if (!doctor) throw new HttpError(403, "Tài khoản chưa được liên kết với hồ sơ bác sĩ");
-  if (requestedId !== undefined && String(requestedId) !== String(doctor._id)) throw new HttpError(403, "Bác sĩ chỉ được thao tác dữ liệu của mình");
+
+  //Nếu không có hồ sơ hoặc cố chỉ định ID người khác, trả 403. Hàm trả Doctor._id để dùng trong các truy vấn ca.
+  if (!doctor){
+    throw new HttpError(403, "Tài khoản chưa được liên kết với hồ sơ bác sĩ")
+  };
+  if (requestedId !== undefined && String(requestedId) !== String(doctor._id)){
+    throw new HttpError(403, "Bác sĩ chỉ được thao tác dữ liệu của mình")
+  };
   return String(doctor._id);
 }
 
+//Admin được thao tác mọi ca. Bác sĩ lấy ID hồ sơ của mình rồi so với doctorId của ca; sai thì trả 403.
 async function checkScheduleOwner(req: Request, doctorId: unknown): Promise<void> {
-  if (req.user!.role === "admin") return;
+  if (req.user!.role === "admin"){
+    return
+  };
   const ownDoctorId = await doctorIdForRequest(req);
-  if (ownDoctorId !== String(doctorId)) throw new HttpError(403, "Bác sĩ chỉ được thao tác dữ liệu của mình");
+  if (ownDoctorId !== String(doctorId)){
+    throw new HttpError(403, "Bác sĩ chỉ được thao tác dữ liệu của mình")
+  } ;
 }
 
+//filter ban đầu rỗng. Query doctor nếu có sẽ được kiểm tra ObjectId và quyền. 
 export async function getSchedules(req: Request, res: Response) {
   //auth xác minh token; authorize cho phép doctor/admin.
   const filter: Record<string, unknown> = {};
@@ -30,15 +48,17 @@ export async function getSchedules(req: Request, res: Response) {
     filter.doctor = objectId(req.query.doctor, "ID bác sĩ");
     await checkScheduleOwner(req, filter.doctor);
   }
+  //Với role doctor, server ghi đè filter bằng hồ sơ của chính họ để không thể xem người khác bằng cách sửa query.
   // Bác sĩ luôn bị giới hạn theo ID trong token, không lấy ID tùy ý từ query.
-  // Nếu bác sĩ đăng nhập, luôn ép bộ lọc về hồ sơ của chính họ.
+  // Bác sĩ luôn bị giới hạn vào hồ sơ gắn với tài khoản đang đăng nhập.
   if (req.user!.role === "doctor") filter.doctor = await doctorIdForRequest(req);
-  // Nếu có ngày trên query, parseDate kiểm tra định dạng trước khi tìm ca.
+  // Ngày trong query được kiểm tra định dạng trước khi dùng làm bộ lọc.
   if (req.query.date !== undefined) filter.date = parseDate(req.query.date);
-  // Schedule.find lấy ca; populate lấy tên bác sĩ/chuyên khoa; sort xếp theo ngày và giờ.
+  // populate lấy tên bác sĩ/chuyên khoa; sort xếp ca theo ngày rồi giờ bắt đầu.
   res.json(await Schedule.find(filter).populate({ path: "doctor", select: "user specialty", populate: [{ path: "user", select: "name" }, { path: "specialty", select: "name" }] }).sort({ date: 1, startTime: 1 }));
 }
 
+//minutes kiểm tra định dạng HH:mm và đổi sang số phút. start phải nhỏ hơn end; độ dài ca chia hết cho 30. Ngày và thời điểm bắt đầu không được ở quá khứ.
 function validatePeriod(date: Date, startTime: unknown, endTime: unknown) {
   const start = minutes(startTime);
   const end = minutes(endTime);
@@ -50,18 +70,26 @@ function validatePeriod(date: Date, startTime: unknown, endTime: unknown) {
   }
 }
 
+//Tạo điều kiện Mongo: ca cũ bắt đầu trước lúc ca mới kết thúc và ca cũ kết thúc sau lúc ca mới bắt đầu.
 async function checkOverlap(doctor: string, date: Date, startTime: string, endTime: string, except?: string) {
   // Hai ca trùng nhau khi ca cũ bắt đầu trước lúc ca mới kết thúc và ngược lại.
   const filter: Record<string, unknown> = { doctor, date, startTime: { $lt: endTime }, endTime: { $gt: startTime } };
   if (except) filter._id = { $ne: except };
-  if (await Schedule.exists(filter)) throw new HttpError(409, "Ca làm việc bị trùng giờ với ca đã có");
+
+  //Nếu có bản ghi thỏa cả hai, hai khoảng giao nhau. except loại chính ca đang sửa khỏi phép so sánh.
+  if (await Schedule.exists(filter)){
+    throw new HttpError(409, "Ca làm việc bị trùng giờ với ca đã có")
+  };
 }
 
+//Tìm lịch pending/confirmed. Lọc lịch trong tương lai mà timeSlot không còn trong tập hợp hợp lệ. Nếu có, ném lỗi 409 kèm appointmentIds.
 async function protectAppointments(doctor: string, date: Date, except?: string, added?: { startTime: string; endTime: string }) {
   const filter: Record<string, unknown> = { doctor, date };
   if (except) filter._id = { $ne: except };
   let periods = (await Schedule.find(filter)).map(s => ({ startTime: s.startTime, endTime: s.endTime }));
-  if (added) periods.push(added);
+  if (added){
+    periods.push(added)
+  };
   if (periods.length === 0 && date.getUTCDay() !== 0) {
     periods = [{ startTime: "08:00", endTime: "11:30" }, { startTime: "13:30", endTime: "16:30" }];
   }
@@ -75,6 +103,7 @@ async function protectAppointments(doctor: string, date: Date, except?: string, 
   if (invalid.length) throw new HttpError(409, "Thay đổi ca sẽ làm mất khung giờ của lịch hẹn sắp tới", { appointmentIds: invalid.map(a => a.id) });
 }
 
+//Lấy Doctor ID theo người dùng hoặc body admin; kiểm tra ngày/giờ; xác nhận Doctor tồn tại. Trong khóa, kiểm tra trùng và lịch hẹn rồi Schedule.create. Trả 201 và ca mới.
 export async function createSchedule(req: Request, res: Response) {
   //. doctorIdForRequest đổi User đăng nhập thành Doctor._id hoặc kiểm tra ID do admin gửi.
   const doctor = await doctorIdForRequest(req, req.body.doctor);
@@ -91,10 +120,13 @@ export async function createSchedule(req: Request, res: Response) {
   res.status(201).json(schedule);
 }
 
+//Kiểm tra ID, tìm ca; không thấy trả 404. Bác sĩ phải sở hữu ca. Nếu body cố đổi doctor, trả 400.
 export async function updateSchedule(req: Request, res: Response) {
   const id = objectId(req.params.id);
   const original = await Schedule.findById(id);
-  if (!original) throw new HttpError(404, "Không tìm thấy ca làm việc");
+  if (!original){
+    throw new HttpError(404, "Không tìm thấy ca làm việc")
+  };
   await checkScheduleOwner(req, original.doctor);
   if (req.body.doctor !== undefined && objectId(req.body.doctor) !== String(original.doctor)) {
     throw new HttpError(400, "Không được đổi bác sĩ của ca; hãy tạo ca mới");
@@ -116,14 +148,20 @@ export async function updateSchedule(req: Request, res: Response) {
   res.json(updated);
 }
 
+//Tìm và kiểm quyền; khóa Doctor; tìm lịch sắp tới trong khung giờ. 
+//Có lịch thì trả 409 cùng ID/count. Nếu không, bảo vệ những lịch khác rồi deleteOne; trả thông báo thành công.
 export async function deleteSchedule(req: Request, res: Response) {
   const id = objectId(req.params.id);
   const original = await Schedule.findById(id);
-  if (!original) throw new HttpError(404, "Không tìm thấy ca làm việc");
+  if (!original){
+    throw new HttpError(404, "Không tìm thấy ca làm việc")
+  };
   await checkScheduleOwner(req, original.doctor);
   await withDoctorLock(String(original.doctor), async () => {
     const schedule = await Schedule.findById(id);
-    if (!schedule) throw new HttpError(404, "Không tìm thấy ca làm việc");
+    if (!schedule){
+      throw new HttpError(404, "Không tìm thấy ca làm việc")
+    };
     const appointments = await Appointment.find({ doctor: schedule.doctor, date: schedule.date, status: { $in: ["pending", "confirmed"] } });
     const upcoming = appointments.filter(a => appointmentTime(a.date, a.timeSlot) > Date.now() && a.timeSlot >= schedule.startTime && a.timeSlot < schedule.endTime);
     // Chọn cách cảnh báo và chặn xóa, để bác sĩ xử lý lịch hẹn trước rồi mới xóa ca.

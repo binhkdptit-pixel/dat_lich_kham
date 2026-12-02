@@ -1,3 +1,6 @@
+//Khóa ngắn thao tác cùng một hồ sơ bác sĩ.
+//Khóa nguyên tử một Doctor để thao tác ghi lịch của cùng bác sĩ không chạy đè nhau.
+
 import Doctor from "../models/Doctor";
 import { HttpError } from "../utils/http";
 import { Types } from "mongoose";
