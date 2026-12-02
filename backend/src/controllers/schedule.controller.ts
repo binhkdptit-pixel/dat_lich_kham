@@ -42,6 +42,7 @@ async function checkScheduleOwner(req: Request, doctorId: unknown): Promise<void
 
 //filter ban đầu rỗng. Query doctor nếu có sẽ được kiểm tra ObjectId và quyền. 
 export async function getSchedules(req: Request, res: Response) {
+  //auth xác minh token; authorize cho phép doctor/admin.
   const filter: Record<string, unknown> = {};
   if (req.query.doctor !== undefined) {
     filter.doctor = objectId(req.query.doctor, "ID bác sĩ");
@@ -52,6 +53,7 @@ export async function getSchedules(req: Request, res: Response) {
   if (req.user!.role === "doctor"){
     filter.doctor = await doctorIdForRequest(req)
   };
+  //. Nếu có date, parseDate kiểm tra định dạng. Schedule.find đọc dữ liệu; populate lấy tên bác sĩ/chuyên khoa; sort sắp ngày và giờ.
   if (req.query.date !== undefined){
     filter.date = parseDate(req.query.date)
   };
@@ -105,12 +107,14 @@ async function protectAppointments(doctor: string, date: Date, except?: string, 
 
 //Lấy Doctor ID theo người dùng hoặc body admin; kiểm tra ngày/giờ; xác nhận Doctor tồn tại. Trong khóa, kiểm tra trùng và lịch hẹn rồi Schedule.create. Trả 201 và ca mới.
 export async function createSchedule(req: Request, res: Response) {
+  //. doctorIdForRequest đổi User đăng nhập thành Doctor._id hoặc kiểm tra ID do admin gửi.
   const doctor = await doctorIdForRequest(req, req.body.doctor);
-  const date = parseDate(req.body.date);
+  const date = parseDate(req.body.date);     //parseDate/minutes/validatePeriod kiểm tra định dạng
   const { startTime, endTime } = req.body;
   validatePeriod(date, startTime, endTime);
   await requireDoctor(doctor);
   const schedule = await withDoctorLock(doctor, async () => {
+    //checkOverlap phát hiện giờ giao với ca cũ.
     await checkOverlap(doctor, date, startTime, endTime);
     await protectAppointments(doctor, date, undefined, { startTime, endTime });
     return Schedule.create({ doctor, date, startTime, endTime });

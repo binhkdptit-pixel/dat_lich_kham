@@ -47,10 +47,12 @@ export const getDoctorById = async (req: Request, res: Response, next: NextFunct
 };
 
 // API công khai chỉ trả về giờ còn trống, không trả dữ liệu riêng của bệnh nhân.
+//getDoctorSlots kiểm tra ID và ngày, rồi xác nhận bác sĩ tồn tại.
 export const getDoctorSlots = async (req: Request, res: Response) => {
   const doctor = objectId(req.params.id, "ID bác sĩ");
   const date = parseDate(req.query.date);
   await requireDoctor(doctor);
+  //getAvailableSlots gọi getWorkingSlots để lấy ca thật hoặc giờ mặc định.
   res.json({ doctor, date: req.query.date, slotMinutes: 30, ...await getAvailableSlots(doctor, date) });
 };
 
