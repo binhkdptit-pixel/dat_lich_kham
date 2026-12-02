@@ -19,6 +19,7 @@ function listFilter(req: Request): Record<string, unknown> {
 }
 
 export async function getDoctorAppointments(req: Request, res: Response) {
+  //Controller tìm hồ sơ Doctor bằng req.user._id; filter luôn giới hạn vào bác sĩ đó, sau đó lọc date/status nếu có.
   const filter = listFilter(req);
   const doctor = await Doctor.findOne({ user: req.user!._id }).select("_id").lean();
   if (!doctor) throw new HttpError(403, "Tài khoản chưa được liên kết với hồ sơ bác sĩ");
@@ -27,6 +28,7 @@ export async function getDoctorAppointments(req: Request, res: Response) {
 }
 
 export async function getAppointments(req: Request, res: Response) {
+  //listFilter kiểm tra date/status; query doctor được kiểm tra ObjectId.
   const filter = listFilter(req);
   if (req.query.doctor !== undefined) filter.doctor = objectId(req.query.doctor, "ID bác sĩ");
   const page = req.query.page === undefined ? 1 : Number(req.query.page);
@@ -35,9 +37,11 @@ export async function getAppointments(req: Request, res: Response) {
     throw new HttpError(400, "page từ 1 đến 100000, limit từ 1 đến 100 và phải là số nguyên");
   }
   const [data, total] = await Promise.all([
+    //populate lấy thông tin bác sĩ; skip/limit cắt trang.
     Appointment.find(filter).populate({ path: "doctor", select: "user specialty", populate: [{ path: "user", select: "name" }, { path: "specialty", select: "name" }] }).sort({ date: 1, timeSlot: 1, _id: 1 }).skip((page - 1) * limit).limit(limit),
     Appointment.countDocuments(filter),
   ]);
+  //JSON gồm data và pagination để frontend biết tổng số trang.
   res.json({ data, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
 }
 
