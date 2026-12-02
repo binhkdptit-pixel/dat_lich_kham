@@ -30,6 +30,7 @@ function listFilter(req: Request): Record<string, unknown> {
 
 //Tìm Doctor theo req.user._id.  
 export async function getDoctorAppointments(req: Request, res: Response) {
+  //Controller tìm hồ sơ Doctor bằng req.user._id; filter luôn giới hạn vào bác sĩ đó, sau đó lọc date/status nếu có.
   const filter = listFilter(req);
   const doctor = await Doctor.findOne({ user: req.user!._id }).select("_id").lean();
   //Nếu User chưa liên kết hồ sơ Doctor thì 403.
@@ -43,6 +44,7 @@ export async function getDoctorAppointments(req: Request, res: Response) {
 
 //Lấy date/status, tùy chọn doctor.  
 export async function getAppointments(req: Request, res: Response) {
+  //listFilter kiểm tra date/status; query doctor được kiểm tra ObjectId.
   const filter = listFilter(req);
   //page mặc định 1, limit 10; chặn số ngoài phạm vi.
   if (req.query.doctor !== undefined) filter.doctor = objectId(req.query.doctor, "ID bác sĩ");
@@ -53,9 +55,11 @@ export async function getAppointments(req: Request, res: Response) {
   }
   //Promise.all chạy truy vấn trang và count song song.
   const [data, total] = await Promise.all([
+    //populate lấy thông tin bác sĩ; skip/limit cắt trang.
     Appointment.find(filter).populate({ path: "doctor", select: "user specialty", populate: [{ path: "user", select: "name" }, { path: "specialty", select: "name" }] }).sort({ date: 1, timeSlot: 1, _id: 1 }).skip((page - 1) * limit).limit(limit),
     Appointment.countDocuments(filter),
   ]);
+  //JSON gồm data và pagination để frontend biết tổng số trang.
   res.json({ data, pagination: { page, limit, total, totalPages: Math.ceil(total / limit) } });
 }
 
