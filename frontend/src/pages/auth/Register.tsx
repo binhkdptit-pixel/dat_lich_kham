@@ -60,10 +60,8 @@ export default function Register() {
             onChange={(e) => setPhone(e.target.value)}
             required
             maxLength={20}
-            placeholder="0901234567"
           />
         </label>
-        <small className="auth-muted">{PHONE_HINT}</small>
         <label>
           Mật khẩu (tối thiểu 6 ký tự)
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
