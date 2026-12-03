@@ -1,7 +1,7 @@
 # API Đặt lịch khám và thống kê
 
 Quy ước chung: ngày `YYYY-MM-DD`, giờ `HH:mm` (giờ Việt Nam). Lỗi luôn dạng `{ "message": "..." }`.
-Cần header `Authorization: Bearer <token>` cho mọi API dưới đây.
+Cần header `Authorization: Bearer <token>` cho các API yêu cầu đăng nhập; API xem khung giờ là công khai.
 `status`: `pending` -> `confirmed` -> `completed`, hoặc `cancelled`.
 
 Một lịch hẹn trả về:
@@ -36,11 +36,15 @@ Một lịch hẹn trả về:
 ## POST /api/appointments
 
 Body: `{ "doctor": "<doctorId>", "date": "2026-12-01", "timeSlot": "08:30", "reason": "Đau đầu", "phone": "0900000010" }`
-`phone` không bắt buộc nếu tài khoản đã có số điện thoại. Server tự gán `patient`, `status = pending`.
+`reason` có thể bỏ trống và tối đa 500 ký tự. `phone` không bắt buộc nếu tài khoản đã có số điện thoại. Server tự gán `patient`, `status = pending`.
 
 - 201: lịch vừa tạo
 - 400: dữ liệu sai | 401: chưa đăng nhập | 403: không phải bệnh nhân | 404: không có bác sĩ
 - 409: khung giờ đã có người đặt / đã qua / ngoài ca làm việc
+
+## GET /api/doctors/:id/slots?date=YYYY-MM-DD
+
+API công khai trả `slots` là các giờ còn đặt được và `workingSlots` là toàn bộ giờ làm việc trong ngày. Frontend dùng phần chênh lệch để đánh dấu giờ đã có người đặt hoặc đã qua, không cho chọn.
 
 ## PUT /api/appointments/:id
 
