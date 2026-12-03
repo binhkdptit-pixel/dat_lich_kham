@@ -41,7 +41,7 @@ export default function PublicLayout() {
           <div className="pl-header-actions">
             {user ? (
               <>
-                <Link to="/ho-so" className="pl-link">{user.name}</Link>
+                <Link to={`${homeByRole(user.role)}/ho-so`} className="pl-link">{user.name}</Link>
                 <button type="button" className="pl-btn-ghost" onClick={onLogout}>Đăng xuất</button>
               </>
             ) : (

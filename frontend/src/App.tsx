@@ -4,6 +4,7 @@ import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Profile from "./pages/auth/Profile";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import ProfileRedirect from "./routes/ProfileRedirect";
 import PublicLayout from "./layouts/PublicLayout";
 import DoctorList from "./pages/doctors/DoctorList";
 import DoctorDetail from "./pages/doctors/DoctorDetail";
@@ -26,17 +27,17 @@ import PatientAppointments from "./pages/patient/MyAppointments";
 export default function App() {
   return (
     <Routes>
+      {/* Khu vực công khai: ai cũng vào được */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/dang-nhap" element={<Login />} />
         <Route path="/dang-ky" element={<Register />} />
         <Route path="/bac-si" element={<DoctorList />} />
         <Route path="/bac-si/:id" element={<DoctorDetail />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="/ho-so" element={<Profile />} />
-        </Route>
+        <Route path="/ho-so" element={<ProfileRedirect />} />
       </Route>
 
+      {/* Mỗi vai trò có hồ sơ riêng nằm trong khu vực của mình */}
       <Route path="/admin" element={<ProtectedRoute roles={["admin"]} />}>
         <Route element={<AdminLayout />}>
           <Route index element={<Dashboard />} />
@@ -44,6 +45,7 @@ export default function App() {
           <Route path="bac-si" element={<DoctorManagement />} />
           <Route path="lich-hen" element={<AppointmentManagement />} />
           <Route path="nguoi-dung" element={<UserManagement />} />
+          <Route path="ho-so" element={<Profile />} />
         </Route>
       </Route>
 
@@ -51,6 +53,7 @@ export default function App() {
         <Route element={<DoctorLayout />}>
           <Route index element={<Schedule />} />
           <Route path="lich-hen" element={<DoctorAppointments />} />
+          <Route path="ho-so" element={<Profile />} />
         </Route>
       </Route>
 
@@ -58,6 +61,7 @@ export default function App() {
         <Route element={<PatientLayout />}>
           <Route index element={<BookAppointment />} />
           <Route path="lich-hen" element={<PatientAppointments />} />
+          <Route path="ho-so" element={<Profile />} />
         </Route>
       </Route>
 
