@@ -15,8 +15,8 @@ const appointmentSchema = new Schema(
     date: { type: Date, required: true },
     //timeSlot -->	Khung giờ dạng chuỗi "HH:mm", ví dụ "09:36".
     timeSlot: { type: String, required: true },
-    //reason -->	Lý do khám (có trim để cắt khoảng trắng thừa).
-    reason: { type: String, required: true, trim: true },
+    // Lý do khám tùy chọn; trim khoảng trắng và giới hạn tối đa 500 ký tự.
+    reason: { type: String, trim: true, maxlength: 500, default: "" },
     //status -->	Trạng thái lịch, mặc định pending.
     status: {
       type: String,
