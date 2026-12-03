@@ -1,13 +1,13 @@
 import { FormEvent, useState } from "react";
-import { Link } from "react-router-dom";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import type { User } from "../../types";
 import { getErrorMessage } from "../../utils/error";
-import { homeByRole, roleLabel } from "../../utils/role";
+import { isValidPhone, normalizePhone, PHONE_HINT } from "../../utils/phone";
+import { roleLabel } from "../../utils/role";
 import "./auth.css";
 
-// Hồ sơ cá nhân dùng chung cho cả 3 vai trò
+// Hồ sơ cá nhân: nằm trong khu vực của từng vai trò, dùng chung cho cả 3 vai trò
 export default function Profile() {
   const { user, updateUser, logout } = useAuth();
   const [name, setName] = useState(user?.name ?? "");
@@ -29,9 +29,17 @@ export default function Profile() {
     e.preventDefault();
     setInfoMsg("");
     setInfoErr("");
+    if (!isValidPhone(phone)) {
+      setInfoErr(PHONE_HINT);
+      return;
+    }
     setSaving(true);
     try {
-      const res = await api.put<{ user: User }>("/auth/me", { name, email, phone });
+      const res = await api.put<{ user: User }>("/auth/me", {
+        name,
+        email,
+        phone: normalizePhone(phone),
+      });
       updateUser(res.data.user);
       setInfoMsg("Đã lưu thông tin");
     } catch (err) {
@@ -70,9 +78,6 @@ export default function Profile() {
   return (
     <div className="auth-page">
       <div className="auth-wide">
-        <p>
-          <Link to={homeByRole(user.role)}>← Về khu vực của tôi</Link>
-        </p>
         <div>
           <h2>Hồ sơ cá nhân</h2>
           <p className="auth-muted">Vai trò: {roleLabel(user.role)}</p>
@@ -90,7 +95,14 @@ export default function Profile() {
           </label>
           <label>
             Số điện thoại
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={15} />
+            <input
+              type="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              required
+              maxLength={20}
+            />
           </label>
           {infoErr && <p className="auth-error">{infoErr}</p>}
           {infoMsg && <p className="auth-success">{infoMsg}</p>}

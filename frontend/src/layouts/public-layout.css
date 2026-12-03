@@ -1,0 +1,146 @@
+.pl-root {
+  --pl-green: #0f9d58;
+  --pl-green-dark: #0b7d45;
+  --pl-orange: #f58220;
+  --pl-orange-dark: #d96d12;
+  --pl-text: #1f2a24;
+  --pl-muted: #5f6b66;
+  --pl-line: #e5ebe8;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f6f8f7;
+  color: var(--pl-text);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+.pl-container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
+
+.pl-topbar { background: #f1f4f2; font-size: 13px; color: var(--pl-muted); border-bottom: 1px solid var(--pl-line); }
+.pl-topbar-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+.pl-topbar strong { color: var(--pl-orange-dark); }
+
+.pl-header { background: #fff; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+.pl-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+.pl-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--pl-text); }
+.pl-brand strong { display: block; font-size: 18px; color: var(--pl-green-dark); }
+.pl-brand small { display: block; color: var(--pl-muted); font-size: 12px; }
+.pl-logo { width: 44px; height: 44px; border-radius: 12px; background: var(--pl-green); color: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 700; }
+
+.pl-header-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pl-link { color: var(--pl-text); text-decoration: none; font-weight: 500; }
+.pl-link:hover { color: var(--pl-green); }
+.pl-btn-primary, .pl-btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 9px 18px; border-radius: 999px; border: 1.5px solid;
+  font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.pl-btn-primary { background: var(--pl-orange); border-color: var(--pl-orange); color: #fff; }
+.pl-btn-primary:hover { background: var(--pl-orange-dark); border-color: var(--pl-orange-dark); }
+.pl-btn-ghost { background: #fff; border-color: var(--pl-orange); color: var(--pl-orange-dark); }
+.pl-btn-ghost:hover { background: #fff4ea; }
+
+/* Thanh menu: mục có menu con nằm trong thanh, panel mở rộng theo chiều ngang */
+.pl-nav { background: var(--pl-orange); position: relative; }
+.pl-nav-inner { display: flex; flex-wrap: wrap; }
+.pl-nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; padding: 13px 14px; white-space: nowrap; border-bottom: 3px solid transparent; }
+.pl-nav a:hover { background: rgba(255, 255, 255, 0.12); }
+.pl-nav a.active { background: rgba(255, 255, 255, 0.16); border-bottom-color: #fff; }
+
+.pl-dropdown { position: static; }
+.pl-dd-simple { position: relative; }
+.pl-dropbtn {
+  background: none; border: none; color: #fff; font: inherit; font-weight: 600; font-size: 15px;
+  padding: 13px 14px; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.pl-dropbtn:hover, .pl-dropbtn.open { background: rgba(255, 255, 255, 0.12); }
+
+.pl-simple-menu {
+  position: absolute; top: 100%; left: 0; z-index: 30; min-width: 230px; margin: 0; padding: 8px 0;
+  list-style: none; background: #fff; border-top: 3px solid var(--pl-orange);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14); animation: pl-drop 0.15s ease-out;
+}
+.pl-simple-menu a { display: block; padding: 10px 18px; color: var(--pl-text); text-decoration: none; font-weight: 500; }
+.pl-simple-menu a:hover { background: #fff4ea; color: var(--pl-orange-dark); }
+
+.pl-mega {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 30;
+  display: grid; grid-template-columns: 1fr 1.3fr; background: #fff;
+  border-top: 3px solid var(--pl-orange); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
+  animation: pl-drop 0.15s ease-out;
+}
+@keyframes pl-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.pl-mega-list { list-style: none; margin: 0; padding: 12px 0; border-right: 1px solid var(--pl-line); }
+.pl-mega-list button {
+  width: 100%; text-align: left; background: none; border: none; padding: 11px 24px;
+  font: inherit; font-size: 15px; color: var(--pl-text); cursor: pointer;
+}
+.pl-mega-list button:hover, .pl-mega-list button.on { background: #fff4ea; color: var(--pl-orange-dark); font-weight: 600; }
+.pl-mega-detail { padding: 22px 28px; }
+.pl-mega-detail h4 { margin: 0 0 8px; font-size: 18px; color: var(--pl-green-dark); }
+.pl-mega-detail p { color: var(--pl-muted); line-height: 1.6; margin: 0 0 16px; }
+
+.pl-main { flex: 1; }
+
+/* Trang thông tin (nội dung sẽ bổ sung sau) */
+.info-page { padding: 40px 0 64px; }
+.info-title { margin: 0 0 8px; font-size: 30px; color: var(--pl-green-dark); }
+.info-intro { color: var(--pl-muted); font-size: 16px; line-height: 1.6; margin: 0 0 28px; }
+.info-placeholder {
+  border: 2px dashed var(--pl-line); border-radius: 14px; background: #fff;
+  padding: 56px 20px; text-align: center; color: var(--pl-muted);
+}
+
+.pl-footer { background: #1f3b2d; color: #d5e6dc; margin-top: 48px; padding-top: 36px; }
+.pl-footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding-bottom: 28px; }
+.pl-footer strong { color: #fff; display: block; margin-bottom: 8px; }
+.pl-footer p { margin: 4px 0; font-size: 14px; }
+.pl-footer a, .pl-footer-link { color: #d5e6dc; }
+.pl-footer-link { background: none; border: none; padding: 0; font: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; }
+.pl-copy { border-top: 1px solid rgba(255, 255, 255, 0.12); text-align: center; padding: 14px 0; font-size: 13px; color: #a9c3b4; }
+
+/* Nút chat Zalo cố định góc dưới bên phải */
+.zalo-chat {
+  position: fixed; right: 20px; bottom: 20px; z-index: 40;
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px 9px 9px;
+  border-radius: 999px; background: var(--pl-green); color: #fff; text-decoration: none;
+  font-weight: 600; font-size: 14px; box-shadow: 0 8px 22px rgba(11, 125, 69, 0.35);
+  transition: transform 0.15s, background 0.15s;
+}
+.zalo-chat:hover { transform: translateY(-2px); background: var(--pl-green-dark); }
+.zalo-chat-icon {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Hộp thoại yêu cầu đăng nhập khi khách bấm đặt lịch */
+.pl-modal-backdrop {
+  position: fixed; inset: 0; z-index: 50; padding: 16px;
+  display: grid; place-items: center; background: rgba(15, 35, 25, 0.45);
+}
+.pl-modal {
+  position: relative; width: min(420px, 100%); background: #fff; border-radius: 16px;
+  padding: 30px 26px 22px; text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  animation: pl-pop 0.18s ease-out;
+}
+@keyframes pl-pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.pl-modal h3 { margin: 4px 0 8px; font-size: 20px; color: var(--pl-green-dark); }
+.pl-modal p { color: var(--pl-muted); margin: 0 0 20px; font-size: 14.5px; line-height: 1.6; }
+.pl-modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.pl-modal-actions a { min-width: 150px; }
+.pl-modal-close { position: absolute; top: 8px; right: 12px; border: none; background: none; font-size: 26px; line-height: 1; color: var(--pl-muted); cursor: pointer; }
+.pl-modal-later { margin-top: 14px; border: none; background: none; color: var(--pl-muted); cursor: pointer; font: inherit; font-size: 14px; }
+
+@media (max-width: 1366px) {
+  .pl-nav a, .pl-dropbtn { padding: 12px 10px; font-size: 14px; }
+}
+@media (max-width: 800px) {
+  .pl-footer-grid { grid-template-columns: 1fr 1fr; }
+  .pl-mega { grid-template-columns: 1fr; }
+  .pl-mega-list { border-right: none; border-bottom: 1px solid var(--pl-line); }
+}
+@media (max-width: 520px) {
+  .pl-footer-grid { grid-template-columns: 1fr; }
+  .pl-topbar-inner span:last-child { display: none; }
+  .zalo-chat { right: 14px; bottom: 14px; padding: 9px; }
+  .zalo-chat-text { display: none; }
+}
