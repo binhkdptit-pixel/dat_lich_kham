@@ -1,10 +1,9 @@
 import { FormEvent, useState } from "react";
-import { Link } from "react-router-dom";
 import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import type { User } from "../../types";
 import { getErrorMessage } from "../../utils/error";
-import { homeByRole, roleLabel } from "../../utils/role";
+import { roleLabel } from "../../utils/role";
 import "./auth.css";
 
 // Hồ sơ cá nhân dùng chung cho cả 3 vai trò
@@ -68,11 +67,8 @@ export default function Profile() {
   };
 
   return (
-    <div className="auth-page">
+    <div className="profile-page">
       <div className="auth-wide">
-        <p>
-          <Link to={homeByRole(user.role)}>← Về khu vực của tôi</Link>
-        </p>
         <div>
           <h2>Hồ sơ cá nhân</h2>
           <p className="auth-muted">Vai trò: {roleLabel(user.role)}</p>
@@ -90,7 +86,15 @@ export default function Profile() {
           </label>
           <label>
             Số điện thoại
-            <input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={15} />
+            <input
+              type="tel"
+              inputMode="numeric"
+              pattern="0[0-9]{9}"
+              title="Gồm đúng 10 chữ số và bắt đầu bằng 0"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+              required
+            />
           </label>
           {infoErr && <p className="auth-error">{infoErr}</p>}
           {infoMsg && <p className="auth-success">{infoMsg}</p>}

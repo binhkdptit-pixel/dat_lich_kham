@@ -28,7 +28,7 @@ export default function Register() {
     setSubmitting(true);
     try {
       // Server luôn gán vai trò bệnh nhân; khi user được cập nhật, Navigate ở trên sẽ chuyển trang
-      await register({ name, email, password, phone: phone || undefined });
+      await register({ name, email, password, phone });
     } catch (err) {
       setError(getErrorMessage(err));
       setSubmitting(false);
@@ -48,9 +48,16 @@ export default function Register() {
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label>
-          Số điện thoại (không bắt buộc)
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={15} />
-        </label>
+          Số điện thoại
+          <input
+            type="tel"
+            inputMode="numeric"
+            pattern="0[0-9]{9}"
+            title="Gồm đúng 10 chữ số và bắt đầu bằng 0"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+            required
+          />
         <label>
           Mật khẩu (tối thiểu 6 ký tự)
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />

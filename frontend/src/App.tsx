@@ -32,9 +32,6 @@ export default function App() {
         <Route path="/dang-ky" element={<Register />} />
         <Route path="/bac-si" element={<DoctorList />} />
         <Route path="/bac-si/:id" element={<DoctorDetail />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="/ho-so" element={<Profile />} />
-        </Route>
       </Route>
 
       <Route path="/admin" element={<ProtectedRoute roles={["admin"]} />}>
@@ -44,6 +41,7 @@ export default function App() {
           <Route path="bac-si" element={<DoctorManagement />} />
           <Route path="lich-hen" element={<AppointmentManagement />} />
           <Route path="nguoi-dung" element={<UserManagement />} />
+          <Route path="ho-so" element={<Profile />} />
         </Route>
       </Route>
 
@@ -51,6 +49,7 @@ export default function App() {
         <Route element={<DoctorLayout />}>
           <Route index element={<Schedule />} />
           <Route path="lich-hen" element={<DoctorAppointments />} />
+          <Route path="ho-so" element={<Profile />} />
         </Route>
       </Route>
 
@@ -58,6 +57,7 @@ export default function App() {
         <Route element={<PatientLayout />}>
           <Route index element={<BookAppointment />} />
           <Route path="lich-hen" element={<PatientAppointments />} />
+          <Route path="ho-so" element={<Profile />} />
         </Route>
       </Route>
 
