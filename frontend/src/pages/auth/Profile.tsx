@@ -102,10 +102,8 @@ export default function Profile() {
               onChange={(e) => setPhone(e.target.value)}
               required
               maxLength={20}
-              placeholder="0901234567"
             />
           </label>
-          <small className="auth-muted">{PHONE_HINT}</small>
           {infoErr && <p className="auth-error">{infoErr}</p>}
           {infoMsg && <p className="auth-success">{infoMsg}</p>}
           <button type="submit" disabled={saving}>Lưu thông tin</button>
