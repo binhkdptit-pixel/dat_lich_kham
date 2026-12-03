@@ -4,6 +4,7 @@ import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Profile from "./pages/auth/Profile";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import PublicLayout from "./layouts/PublicLayout";
 import DoctorList from "./pages/doctors/DoctorList";
 import DoctorDetail from "./pages/doctors/DoctorDetail";
 
@@ -25,17 +26,15 @@ import PatientAppointments from "./pages/patient/MyAppointments";
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/dang-nhap" element={<Login />} />
-      <Route path="/dang-ky" element={<Register />} />
-
-      {/* Trang công khai: ai cũng xem được danh sách và chi tiết bác sĩ */}
-      <Route path="/bac-si" element={<DoctorList />} />
-      <Route path="/bac-si/:id" element={<DoctorDetail />} />
-
-      {/* Đã đăng nhập là vào được, mọi vai trò */}
-      <Route element={<ProtectedRoute />}>
-        <Route path="/ho-so" element={<Profile />} />
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/dang-nhap" element={<Login />} />
+        <Route path="/dang-ky" element={<Register />} />
+        <Route path="/bac-si" element={<DoctorList />} />
+        <Route path="/bac-si/:id" element={<DoctorDetail />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/ho-so" element={<Profile />} />
+        </Route>
       </Route>
 
       <Route path="/admin" element={<ProtectedRoute roles={["admin"]} />}>
