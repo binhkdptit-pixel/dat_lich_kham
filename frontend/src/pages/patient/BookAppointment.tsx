@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../../components/booking/booking.css";
-import { fetchDoctors, fetchSlots, fetchSpecialties } from "../../api/booking";
+import { fetchDoctors, fetchSlotAvailability, fetchSpecialties } from "../../api/booking";
 import { useAppointmentStore } from "../../store/appointmentStore";
 import {
+  AppointmentItem,
   DoctorLite,
   Specialty,
   doctorInSpecialty,
   errorMessage,
   todayVN,
 } from "../../types/appointment";
-// STEPS -->	tên 5 bước, dùng để vẽ thanh tiến trình
-const STEPS = ["Chuyên khoa", "Bác sĩ", "Ngày & giờ", "Lý do", "Xác nhận"];
 
-// dữ liệu người dùng đã chọn: specialty, doctor
-// date, timeSlot, reason, phone
+// Tên năm bước dùng cho thanh tiến trình ở đầu trang.
+const STEPS = ["Chuyên khoa", "Bác sĩ", "Ngày & giờ", "Lý do", "Xác nhận"];
+const REASONS = ["Khám tổng quát", "Đau đầu", "Tái khám", "Ho, sốt", "Đau bụng"];
+const WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+
 interface Form {
   specialty: Specialty | null;
   doctor: DoctorLite | null;
@@ -24,7 +26,6 @@ interface Form {
   phone: string;
 }
 
-// form rỗng ban đầu, dùng khi khởi tạo và khi bấm "Đặt lịch khác"
 const EMPTY: Form = {
   specialty: null,
   doctor: null,
@@ -34,349 +35,477 @@ const EMPTY: Form = {
   phone: "",
 };
 
+// Tạo 7 ngày tiếp theo theo giờ Việt Nam, tránh lệch ngày do múi giờ của trình duyệt.
+function nextSevenDays() {
+  const start = new Date(`${todayVN()}T00:00:00Z`);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(start);
+    date.setUTCDate(start.getUTCDate() + index);
+    const value = date.toISOString().slice(0, 10);
+    return {
+      value,
+      weekday: WEEKDAYS[date.getUTCDay()],
+      day: date.getUTCDate(),
+      month: date.getUTCMonth() + 1,
+    };
+  });
+}
+
+function longDate(value: string) {
+  if (!value) return "—";
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return `${WEEKDAYS[date.getUTCDay()]}, ${day}/${month}/${year}`;
+}
+
+function initials(name: string) {
+  return name
+    .replace(/^BS\.?\s*/i, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(-2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
+}
+
+function isUpcoming(appointment: AppointmentItem) {
+  if (appointment.status !== "pending" && appointment.status !== "confirmed") return false;
+  return Date.parse(`${appointment.date}T${appointment.timeSlot}:00+07:00`) > Date.now();
+}
+
 export default function BookAppointment() {
-  const book = useAppointmentStore((s) => s.book);
-  // step -->	dang ở bước nào (0 --> 4)
+  const book = useAppointmentStore((state) => state.book);
+  const appointments = useAppointmentStore((state) => state.list);
+  const fetchMy = useAppointmentStore((state) => state.fetchMy);
   const [step, setStep] = useState(0);
-  // form -->	toàn bộ lựa chọn của người dùng, gom vào một object
   const [form, setForm] = useState<Form>(EMPTY);
-  // specialties, doctors, slots -->	dữ liệu tra cứu từ API --> (để riêng khỏi form)
   const [specialties, setSpecialties] = useState<Specialty[]>([]);
   const [doctors, setDoctors] = useState<DoctorLite[]>([]);
-  const [slots, setSlots] = useState<string[]>([]);
-  // loading -->	dang tải dữ liệu (danh sách hoặc khung giờ)
+  const [workingSlots, setWorkingSlots] = useState<string[]>([]);
+  const [availableSlots, setAvailableSlots] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-  // loadingSlots --> riêng cho việc tải khung giờ (để huỷ lần gọi cũ không làm kẹt loading)
   const [loadingSlots, setLoadingSlots] = useState(false);
-  //  slotReq --> số thứ tự lần gọi tải khung giờ, chỉ nhận kết quả của lần mới nhất
-  const slotReq = useRef(0);
-  // submitting -->	dang gửi yêu cầu đặt lịch
+  const slotRequest = useRef(0);
+  const [slotRefresh, setSlotRefresh] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-  // error -->	thông báo lỗi đang hiển thị
   const [error, setError] = useState("");
-  // done -->	đã đặt thành công, chuyển sang màn hình kết quả
   const [done, setDone] = useState(false);
 
-  // Tải chuyên khoa + bác sĩ một lần
+  // Lấy danh sách dùng để chọn, đồng thời nạp lịch gần nhất cho phần xem nhanh bên dưới.
   useEffect(() => {
     setLoading(true);
-    Promise.all([fetchSpecialties(), fetchDoctors()]) // gọi 2 hàm bên trái bằng Promise.all, rồi lưu kết quả.
-      .then(([sp, dr]) => {
-        // nếu lỗi thì hiện thông báo, và finally luôn tắt loading
-        setSpecialties(sp);
-        setDoctors(dr);
+    Promise.all([fetchSpecialties(), fetchDoctors(), fetchMy()])
+      .then(([specialtyList, doctorList]) => {
+        setSpecialties(specialtyList);
+        setDoctors(doctorList);
       })
-      .catch((e) =>
-        setError(
-          errorMessage(e, "Không tải được danh sách chuyên khoa/bác sĩ"),
-        ),
-      )
+      .catch((e) => setError(errorMessage(e, "Không tải được danh sách bác sĩ")))
       .finally(() => setLoading(false));
-  }, []);
+  }, [fetchMy]);
 
-  // xóa danh sách giờ cũ, được gọi ở hai nơi : useEffect thứ 2 và nhánh xử lý lỗi 409.
-  const loadSlots = (doctorId: string, date: string) => {
-    const id = ++slotReq.current; //  đánh số lần gọi này
+  // Mỗi lần chọn bác sĩ hoặc ngày, tải lại giờ; số thứ tự bỏ qua phản hồi cũ nếu người dùng đổi nhanh.
+  useEffect(() => {
+    if (!form.doctor || !form.date) {
+      slotRequest.current += 1;
+      setWorkingSlots([]);
+      setAvailableSlots([]);
+      setLoadingSlots(false);
+      return;
+    }
+
+    const requestId = ++slotRequest.current;
     setLoadingSlots(true);
-    setSlots([]);
-    fetchSlots(doctorId, date) // gọi fetchSlots
-      .then((s) => {
-        if (id === slotReq.current) setSlots(s); // lưu kết quả vào slots (bỏ qua nếu đã có lần gọi mới hơn)
+    setWorkingSlots([]);
+    setAvailableSlots([]);
+    fetchSlotAvailability(form.doctor._id, form.date)
+      .then((result) => {
+        if (requestId !== slotRequest.current) return;
+        setWorkingSlots(result.workingSlots);
+        setAvailableSlots(result.slots);
       })
       .catch((e) => {
-        if (id === slotReq.current)
+        if (requestId === slotRequest.current) {
           setError(errorMessage(e, "Không tải được khung giờ"));
+        }
       })
       .finally(() => {
-        if (id === slotReq.current) setLoadingSlots(false);
+        if (requestId === slotRequest.current) setLoadingSlots(false);
       });
-  };
+  }, [form.doctor?._id, form.date, slotRefresh]);
 
-  // Đổi ngày hoặc bác sĩ --> tải lại khung giờ và RESET giờ đã chọn
-  useEffect(() => {
-    if (form.doctor && form.date) loadSlots(form.doctor._id, form.date);
-    else {
-      // nếu thiếu 1 trong 2 thì xóa danh sách giờ
-      slotReq.current++; // huỷ kết quả của lần gọi đang chờ (nếu có)
-      setSlots([]);
-      setLoadingSlots(false);
-    }
-  }, [form.doctor?._id, form.date]);
-
-  // hàm cập nhật, mỗi lần gọi nó xóa lỗi cũ rồi gộp patch vào form
-  const set = (patch: Partial<Form>) => {
+  const updateForm = (patch: Partial<Form>) => {
     setError("");
-    setForm((f) => ({ ...f, ...patch }));
+    setForm((current) => ({ ...current, ...patch }));
   };
 
-  // valid --> mảng 5 điều kiện, mỗi phần tử ứng với một bước.
-  // Bước hiện tại hợp lệ thì mới cho bấm "Tiếp"
-  // 0 -->	đã chọn chuyên khoa
-  // 1 -->	đã chọn bác sĩ
-  // 2 -->	đã chọn cả ngày lẫn giờ
-  // 3 -->	lý do không rỗng (sau khi trim)
-  // 4 --> 	Luôn đúng
-  const valid = [
+  const doctorsOfSpecialty = form.specialty
+    ? doctors.filter((doctor) => doctorInSpecialty(doctor, form.specialty!))
+    : [];
+  const upcomingAppointments = appointments
+    .filter(isUpcoming)
+    .sort((a, b) => `${a.date}${a.timeSlot}`.localeCompare(`${b.date}${b.timeSlot}`))
+    .slice(0, 2);
+  const phoneIsValid = !form.phone.trim() || /^\+?[0-9]{9,15}$/.test(form.phone.trim());
+  const stepIsValid = [
     !!form.specialty,
     !!form.doctor,
     !!form.date && !!form.timeSlot,
-    form.reason.trim().length > 0,
+    phoneIsValid,
     true,
   ][step];
 
-  // gửi đặt lịch
   const submit = async () => {
     if (!form.doctor) return;
-    setSubmitting(true); // bật submitting, xóa lỗi
+    setSubmitting(true);
     setError("");
     try {
       await book({
-        // gọi book với doctor là id và reason đã cắt khoảng trắng.
         doctor: form.doctor._id,
         date: form.date,
         timeSlot: form.timeSlot,
         reason: form.reason.trim(),
-        // sdt chỉ gửi khi có người nhập...
         ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
       });
-      // thành công thì setDone(true).
+      await fetchMy();
       setDone(true);
-      //thất bại thì hiện lỗi
     } catch (e: any) {
+      // Nếu giờ vừa bị người khác đặt, quay lại chọn giờ và yêu cầu API tải trạng thái mới.
       if (e?.response?.status === 409) {
-        // có người đặt trước: quay lại bước chọn giờ và tải lại khung giờ còn trống
-        set({ timeSlot: "" });
+        setForm((current) => ({ ...current, timeSlot: "" }));
         setStep(2);
-        if (form.doctor) loadSlots(form.doctor._id, form.date);
+        setSlotRefresh((current) => current + 1);
       }
       setError(errorMessage(e, "Đặt lịch thất bại"));
     } finally {
       setSubmitting(false);
     }
   };
-  // các bước thực hiện đặt lịchh
-  // 0 --> lưới nút chuyên khoa, chọn xong reset bác sĩ, ngày, giờ..
-  // 1 --> chỉ hiện bác sĩ thuộc chuyên khoa đã chọn ( lọc qua doctorInSpecialty) --> đổi bác sĩ thì reset ngày, giờ
-  // 2 --> (min={todayVn()}) --> chặn ngày đã qua, đổi ngày thì reset giờ..
-  // 3 --> nhập lý do ( <= 500 ký tự) và sdt ( khong bắt buộc).
-  // 4 --> tóm tắt thông tin + nút xác nhận đặt lịch..
-  if (done) {
-    return (
-      <>
-        <h2>Đặt lịch khám</h2>
-        <div className="bk-toast ok">
-          Đặt lịch thành công! Lịch của bạn đang chờ bác sĩ xác nhận.
-        </div>
-        <div className="bk-actions" style={{ justifyContent: "flex-start" }}>
-          <Link to="/patient/lich-hen" className="bk-btn bk-btn-primary">
-            Xem lịch hẹn của tôi
-          </Link>
-          <button
-            className="bk-btn"
-            onClick={() => {
-              setForm(EMPTY); // đặt lịch khác --> reset form về EMPTY --> nhảy về bước 0.
-              setStep(0);
-              setDone(false);
-            }}
-          >
-            Đặt lịch khác
-          </button>
-        </div>
-      </>
-    );
-  }
 
-  const doctorsOfSpecialty = form.specialty
-    ? doctors.filter((d) => doctorInSpecialty(d, form.specialty!))
-    : [];
+  const resetBooking = () => {
+    setForm(EMPTY);
+    setStep(0);
+    setDone(false);
+    setError("");
+  };
+
+  const clinicZaloUrl = import.meta.env.VITE_CLINIC_ZALO_URL as string | undefined;
 
   return (
-    <>
-      <h2>Đặt lịch khám</h2>
-      <ol className="bk-steps">
-        {STEPS.map((name, i) => (
+    <div className="bk-shell">
+      <header className="bk-page-heading">
+        <h1>Đặt lịch khám</h1>
+        <p>Chọn chuyên khoa, bác sĩ và thời gian phù hợp. Chỉ mất khoảng 2 phút.</p>
+      </header>
+
+      <ol className="bk-stepper" aria-label="Các bước đặt lịch">
+        {STEPS.map((label, index) => (
           <li
-            key={name}
-            className={i === step ? "active" : i < step ? "done" : ""}
+            key={label}
+            className={index === step ? "active" : index < step ? "done" : ""}
+            aria-current={index === step ? "step" : undefined}
           >
-            {i + 1}. {name}
+            <span className="bk-step-number">{index < step ? "✓" : index + 1}</span>
+            <span className="bk-step-label">{label}</span>
           </li>
         ))}
       </ol>
 
-      {error && <div className="bk-toast err">{error}</div>}
+      {error && <div className="bk-toast err" role="alert">{error}</div>}
 
-      <div className="bk-card">
-        {step === 0 && (
-          <>
-            <h3>Chọn chuyên khoa</h3>
-            {loading && <div className="bk-loading">Đang tải...</div>}
-            {!loading && specialties.length === 0 && (
-              <div className="bk-empty">Chưa có chuyên khoa nào.</div>
-            )}
-            <div className="bk-grid">
-              {specialties.map((s) => (
-                <button
-                  key={s._id}
-                  className={`bk-choice ${form.specialty?._id === s._id ? "selected" : ""}`}
-                  // đổi chuyên khoa thì các lựa chọn phía sau không còn đúng -> reset
-                  onClick={() =>
-                    set({ specialty: s, doctor: null, date: "", timeSlot: "" })
-                  }
-                >
-                  {s.name}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+      <div className="bk-layout">
+        <div className="bk-main-column">
+          <section className="bk-card bk-form-card">
+            {done ? (
+              <div className="bk-success">
+                <span className="bk-success-mark">✓</span>
+                <h2>Đặt lịch thành công!</h2>
+                <p>Lịch khám đang chờ bác sĩ xác nhận. Bạn có thể xem hoặc đổi lịch trong mục lịch hẹn.</p>
+                <div className="bk-actions bk-actions-start">
+                  <Link to="/patient/lich-hen" className="bk-btn bk-btn-primary">Xem lịch hẹn của tôi</Link>
+                  <button type="button" className="bk-btn" onClick={resetBooking}>Đặt lịch khác</button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {step === 0 && (
+                  <>
+                    <h2>Chọn chuyên khoa</h2>
+                    <p className="bk-section-help">Chọn chuyên khoa phù hợp với triệu chứng của bạn.</p>
+                    {loading && <div className="bk-loading">Đang tải danh sách...</div>}
+                    {!loading && specialties.length === 0 && <div className="bk-empty">Chưa có chuyên khoa nào.</div>}
+                    <div className="bk-specialty-grid">
+                      {specialties.map((specialty) => {
+                        const count = doctors.filter((doctor) => doctorInSpecialty(doctor, specialty)).length;
+                        return (
+                          <button
+                            type="button"
+                            key={specialty._id}
+                            className={`bk-specialty-choice ${form.specialty?._id === specialty._id ? "selected" : ""}`}
+                            onClick={() => updateForm({ specialty, doctor: null, date: "", timeSlot: "" })}
+                          >
+                            <span className="bk-specialty-icon">✚</span>
+                            <strong>{specialty.name}</strong>
+                            <span className="bk-description">{specialty.description || "Khám và tư vấn theo chuyên khoa."}</span>
+                            <small>{count} bác sĩ</small>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
 
-        {step === 1 && (
-          <>
-            <h3>Chọn bác sĩ ({form.specialty?.name})</h3>
-            {doctorsOfSpecialty.length === 0 && (
-              <div className="bk-empty">Chuyên khoa này chưa có bác sĩ.</div>
-            )}
-            <div className="bk-grid">
-              {doctorsOfSpecialty.map((d) => (
-                <button
-                  key={d._id}
-                  className={`bk-choice ${form.doctor?._id === d._id ? "selected" : ""}`}
-                  onClick={() => set({ doctor: d, date: "", timeSlot: "" })}
-                >
-                  {d.name}
-                  <small>{d.specialty}</small>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+                {step === 1 && (
+                  <>
+                    <h2>Chọn bác sĩ</h2>
+                    <p className="bk-section-help">Bác sĩ thuộc chuyên khoa {form.specialty?.name} bạn đã chọn.</p>
+                    {doctorsOfSpecialty.length === 0 && <div className="bk-empty">Chuyên khoa này chưa có bác sĩ.</div>}
+                    <div className="bk-doctor-list">
+                      {doctorsOfSpecialty.map((doctor) => (
+                        <button
+                          type="button"
+                          key={doctor._id}
+                          className={`bk-doctor-choice ${form.doctor?._id === doctor._id ? "selected" : ""}`}
+                          onClick={() => updateForm({ doctor, date: "", timeSlot: "" })}
+                        >
+                          <span className="bk-avatar">{initials(doctor.name)}</span>
+                          <span className="bk-doctor-info">
+                            <strong>{doctor.name}</strong>
+                            <small>{doctor.specialty}{doctor.experience ? ` · ${doctor.experience} năm kinh nghiệm` : ""}</small>
+                            <span className="bk-description">{doctor.description || "Sẵn sàng tư vấn và chăm sóc sức khỏe cho bạn."}</span>
+                          </span>
+                          <span className="bk-select-label">{form.doctor?._id === doctor._id ? "Đã chọn" : "Chọn"}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
 
-        {step === 2 && (
-          <>
-            <h3>Chọn ngày và giờ khám</h3>
-            <div className="bk-field">
-              <label htmlFor="bk-date">Ngày khám</label>
-              <input
-                id="bk-date"
-                type="date"
-                min={todayVN()}
-                value={form.date}
-                onChange={(e) => set({ date: e.target.value, timeSlot: "" })}
-              />
-            </div>
-            {form.date && loadingSlots && (
-              <div className="bk-loading">Đang tải khung giờ...</div>
+                {step === 2 && (
+                  <>
+                    <h2>Chọn ngày và giờ khám</h2>
+                    <p className="bk-section-help">Ngày trong 7 ngày tới. Khung giờ đã có người đặt sẽ không chọn được.</p>
+                    <div className="bk-date-list" aria-label="Chọn ngày khám">
+                      {nextSevenDays().map((date) => (
+                        <button
+                          type="button"
+                          key={date.value}
+                          className={`bk-date-choice ${form.date === date.value ? "selected" : ""}`}
+                          onClick={() => updateForm({ date: date.value, timeSlot: "" })}
+                        >
+                          <small>{date.weekday}</small>
+                          <strong>{String(date.day).padStart(2, "0")}</strong>
+                          <small>Th {date.month}</small>
+                        </button>
+                      ))}
+                    </div>
+
+                    {!form.date && <div className="bk-empty bk-slot-empty">Chọn một ngày để xem giờ còn trống.</div>}
+                    {form.date && loadingSlots && <div className="bk-loading bk-slot-empty">Đang tải khung giờ...</div>}
+                    {form.date && !loadingSlots && workingSlots.length === 0 && (
+                      <div className="bk-empty bk-slot-empty">Bác sĩ chưa có ca làm việc trong ngày này.</div>
+                    )}
+                    {form.date && !loadingSlots && workingSlots.length > 0 && (
+                      <>
+                        {["Buổi sáng", "Buổi chiều"].map((period, periodIndex) => {
+                          const times = workingSlots.filter((time) => (Number(time.slice(0, 2)) < 12) === (periodIndex === 0));
+                          if (!times.length) return null;
+                          return (
+                            <div className="bk-time-period" key={period}>
+                              <h3>{period}</h3>
+                              <div className="bk-time-grid">
+                                {times.map((time) => {
+                                  const available = availableSlots.includes(time);
+                                  return (
+                                    <button
+                                      type="button"
+                                      key={time}
+                                      disabled={!available}
+                                      className={`bk-time-choice ${form.timeSlot === time ? "selected" : ""} ${!available ? "busy" : ""}`}
+                                      onClick={() => updateForm({ timeSlot: time })}
+                                      title={available ? "Còn trống" : "Đã hết chỗ hoặc đã qua"}
+                                    >
+                                      {time}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                        <div className="bk-slot-legend">
+                          <span><i className="free" /> Còn trống</span>
+                          <span><i className="chosen" /> Đã chọn</span>
+                          <span><i className="unavailable" /> Đã có người đặt / đã qua</span>
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+
+                {step === 3 && (
+                  <>
+                    <h2>Lý do khám</h2>
+                    <p className="bk-section-help">Mô tả ngắn triệu chứng để bác sĩ chuẩn bị trước. Bạn có thể bỏ trống.</p>
+                    <div className="bk-field bk-reason-field">
+                      <label htmlFor="bk-reason">Triệu chứng / lý do khám</label>
+                      <textarea
+                        id="bk-reason"
+                        rows={5}
+                        maxLength={500}
+                        value={form.reason}
+                        onChange={(event) => updateForm({ reason: event.target.value })}
+                        placeholder="Ví dụ: Đau đầu kéo dài, chóng mặt buổi sáng..."
+                      />
+                      <small className="bk-counter">{form.reason.length}/500</small>
+                    </div>
+                    <div className="bk-reason-chips">
+                      {REASONS.map((reason) => (
+                        <button type="button" key={reason} onClick={() => updateForm({ reason })}>{reason}</button>
+                      ))}
+                    </div>
+                    <div className="bk-field bk-phone-field">
+                      <label htmlFor="bk-phone">Số điện thoại liên hệ (cần nhập nếu hồ sơ chưa có)</label>
+                      <input
+                        id="bk-phone"
+                        value={form.phone}
+                        onChange={(event) => updateForm({ phone: event.target.value })}
+                        inputMode="tel"
+                        placeholder="Nhập số điện thoại hoặc để trống nếu đã có trong hồ sơ"
+                      />
+                      {!phoneIsValid && <small className="bk-field-error">Số điện thoại cần có từ 9 đến 15 chữ số.</small>}
+                    </div>
+                  </>
+                )}
+
+                {step === 4 && (
+                  <>
+                    <h2>Xác nhận thông tin</h2>
+                    <p className="bk-section-help">Kiểm tra lại trước khi đặt. Bạn có thể sửa bằng nút “Sửa” bên cạnh từng mục.</p>
+                    <dl className="bk-confirm-list">
+                      {[
+                        ["Chuyên khoa", form.specialty?.name || "—", 0],
+                        ["Bác sĩ", form.doctor?.name || "—", 1],
+                        ["Ngày khám", longDate(form.date), 2],
+                        ["Giờ khám", form.timeSlot || "—", 2],
+                        ["Lý do", form.reason || "Không cung cấp", 3],
+                      ].map(([label, value, target]) => (
+                        <div className="bk-confirm-row" key={String(label)}>
+                          <dt>{label}</dt>
+                          <dd>{value}</dd>
+                          <button type="button" onClick={() => setStep(Number(target))}>Sửa</button>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="bk-note">Vui lòng có mặt trước giờ hẹn 15 phút và mang theo giấy tờ tùy thân. Nếu cần đổi hoặc hủy lịch, vào mục “Lịch hẹn của tôi”.</div>
+                  </>
+                )}
+
+                <div className="bk-actions">
+                  <button type="button" className="bk-btn bk-btn-outline" disabled={step === 0 || submitting} onClick={() => setStep((current) => current - 1)}>
+                    ← Quay lại
+                  </button>
+                  {step < STEPS.length - 1 ? (
+                    <button type="button" className="bk-btn bk-btn-primary" disabled={!stepIsValid || submitting} onClick={() => setStep((current) => current + 1)}>
+                      Tiếp →
+                    </button>
+                  ) : (
+                    <button type="button" className="bk-btn bk-btn-primary" disabled={submitting} onClick={submit}>
+                      {submitting ? "Đang gửi..." : "Xác nhận đặt lịch"}
+                    </button>
+                  )}
+                </div>
+              </>
             )}
-            {form.date && !loadingSlots && slots.length === 0 && (
-              <div className="bk-empty">
-                Không còn khung giờ trống trong ngày này, hãy chọn ngày khác.
+          </section>
+
+          <section className="bk-card bk-upcoming-card">
+            <div className="bk-section-title-row">
+              <h2>Lịch hẹn sắp tới</h2>
+              <Link to="/patient/lich-hen">Xem tất cả</Link>
+            </div>
+            {upcomingAppointments.length === 0 ? (
+              <p className="bk-muted">Bạn chưa có lịch hẹn sắp tới.</p>
+            ) : (
+              <div className="bk-upcoming-list">
+                {upcomingAppointments.map((appointment) => (
+                  <UpcomingCard key={appointment._id} appointment={appointment} />
+                ))}
               </div>
             )}
-            <div className="bk-grid">
-              {slots.map((t) => (
-                <button
-                  key={t}
-                  className={`bk-choice ${form.timeSlot === t ? "selected" : ""}`}
-                  onClick={() => set({ timeSlot: t })}
-                >
-                  {t}
-                </button>
+          </section>
+
+          <section className="bk-card bk-preparation-card">
+            <h2>Chuẩn bị khi đi khám</h2>
+            <ul className="bk-preparation-list">
+              {["Giấy tờ tùy thân (CCCD hoặc hộ chiếu)", "Thẻ bảo hiểm y tế, nếu có", "Danh sách thuốc đang dùng", "Kết quả khám cũ liên quan", "Có mặt trước giờ hẹn 15 phút", "Ghi lại triệu chứng để trao đổi với bác sĩ"].map((item) => (
+                <li key={item}><span>✓</span>{item}</li>
               ))}
-            </div>
-          </>
-        )}
+            </ul>
+          </section>
 
-        {step === 3 && (
-          <>
-            <h3>Lý do khám</h3>
-            <div className="bk-field">
-              <label htmlFor="bk-reason">Triệu chứng / lý do</label>
-              <textarea
-                id="bk-reason"
-                rows={4}
-                maxLength={500}
-                value={form.reason}
-                onChange={(e) => set({ reason: e.target.value })}
-              />
-            </div>
-            <div className="bk-field">
-              <label htmlFor="bk-phone">
-                Số điện thoại liên hệ (bỏ trống nếu đã có trong hồ sơ)
-              </label>
-              <input
-                id="bk-phone"
-                value={form.phone}
-                onChange={(e) => set({ phone: e.target.value })}
-                inputMode="tel"
-              />
-            </div>
-          </>
-        )}
-
-        {step === 4 && (
-          <>
-            <h3>Xác nhận thông tin</h3>
-            <table className="bk-table">
-              <tbody>
-                <tr>
-                  <th>Chuyên khoa</th>
-                  <td>{form.specialty?.name}</td>
-                </tr>
-                <tr>
-                  <th>Bác sĩ</th>
-                  <td>{form.doctor?.name}</td>
-                </tr>
-                <tr>
-                  <th>Ngày</th>
-                  <td>{form.date}</td>
-                </tr>
-                <tr>
-                  <th>Giờ</th>
-                  <td>{form.timeSlot}</td>
-                </tr>
-                <tr>
-                  <th>Lý do</th>
-                  <td>{form.reason}</td>
-                </tr>
-                {form.phone && (
-                  <tr>
-                    <th>SĐT</th>
-                    <td>{form.phone}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </>
-        )}
-
-        <div className="bk-actions">
-          <button
-            className="bk-btn"
-            disabled={step === 0 || submitting}
-            onClick={() => setStep(step - 1)}
-          >
-            Quay lại
-          </button>
-          {step < STEPS.length - 1 ? (
-            <button
-              className="bk-btn bk-btn-primary"
-              disabled={!valid}
-              onClick={() => setStep(step + 1)}
-            >
-              Tiếp
-            </button>
-          ) : (
-            <button
-              className="bk-btn bk-btn-primary"
-              disabled={submitting}
-              onClick={submit}
-            >
-              {submitting ? "Đang gửi..." : "Xác nhận đặt lịch"}
-            </button>
-          )}
+          <section className="bk-card bk-faq-card">
+            <h2>Câu hỏi thường gặp</h2>
+            <details open>
+              <summary>Làm sao để đổi hoặc hủy lịch?</summary>
+              <p>Vào mục “Lịch hẹn của tôi”, chọn lịch cần đổi hoặc hủy. Lịch đã hoàn thành không thể hủy.</p>
+            </details>
+            <details>
+              <summary>Lịch hẹn của tôi được xác nhận như thế nào?</summary>
+              <p>Bác sĩ sẽ xem lịch và cập nhật trạng thái. Bạn có thể theo dõi trạng thái trong mục “Lịch hẹn của tôi”.</p>
+            </details>
+            <details>
+              <summary>Khám xong xem kết quả ở đâu?</summary>
+              <p>Kết quả khám sẽ xuất hiện trong phần chi tiết lịch hẹn sau khi bác sĩ cập nhật.</p>
+            </details>
+          </section>
         </div>
+
+        <aside className="bk-summary-column">
+          <section className="bk-card bk-summary-card">
+            <h2>Tóm tắt lịch hẹn</h2>
+            <p>Thông tin sẽ cập nhật khi bạn chọn.</p>
+            <SummaryRow label="Chuyên khoa" value={form.specialty?.name || "—"} onEdit={() => setStep(0)} />
+            <SummaryRow label="Bác sĩ" value={form.doctor?.name || "—"} onEdit={() => setStep(1)} />
+            <SummaryRow label="Ngày khám" value={longDate(form.date)} onEdit={() => setStep(2)} />
+            <SummaryRow label="Giờ khám" value={form.timeSlot || "—"} onEdit={() => setStep(2)} />
+            <SummaryRow label="Lý do" value={form.reason || "—"} onEdit={() => setStep(3)} />
+            <div className="bk-support-box">
+              <strong>Cần hỗ trợ?</strong>
+              <span>Nhắn trực tiếp cho phòng khám để được tư vấn đặt lịch.</span>
+              {clinicZaloUrl ? (
+                <a className="bk-zalo-button" href={clinicZaloUrl} target="_blank" rel="noreferrer">Chat Zalo</a>
+              ) : (
+                <span className="bk-zalo-note">Phòng khám chưa cấu hình liên kết Zalo.</span>
+              )}
+            </div>
+          </section>
+        </aside>
       </div>
-    </>
+    </div>
+  );
+}
+
+function SummaryRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+  return (
+    <div className="bk-summary-row">
+      <span>{label}</span>
+      <strong>{value}</strong>
+      <button type="button" onClick={onEdit}>Sửa</button>
+    </div>
+  );
+}
+
+function UpcomingCard({ appointment }: { appointment: AppointmentItem }) {
+  return (
+    <article className="bk-upcoming-item">
+      <div>
+        <strong>{appointment.doctor.specialty} · {appointment.doctor.name}</strong>
+        <span>{longDate(appointment.date)} · {appointment.timeSlot} · {appointment.reason || "Khám tổng quát"}</span>
+      </div>
+      <span className={`bk-appointment-status ${appointment.status}`}>{appointment.status === "pending" ? "Chờ xác nhận" : "Đã xác nhận"}</span>
+      <Link to="/patient/lich-hen">Đổi lịch</Link>
+      <Link to="/patient/lich-hen">Hủy</Link>
+    </article>
   );
 }

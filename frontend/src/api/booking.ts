@@ -37,6 +37,10 @@ const MOCK_SLOTS = [
   "14:00",
   "14:30",
 ];
+const MOCK_WORKING_SLOTS = [
+  "08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+  "13:30", "14:00", "14:30", "15:00", "15:30", "16:00",
+];
 // fetchSpecialties --> trả thẳng data từ API
 export async function fetchSpecialties(): Promise<Specialty[]> {
   if (USE_MOCK) return MOCK_SPECIALTIES;
@@ -53,13 +57,28 @@ export async function fetchDoctors(): Promise<DoctorLite[]> {
 
 // khung giờ còn trống --> trả { slots: ["08:00", ...] }
 // ngày truyền vào có dạng YYYY-MM-DD, cùng định dạng với AppointmentItem.date và todayVN().
+export interface SlotAvailability {
+  slots: string[];
+  workingSlots: string[];
+}
+
+export async function fetchSlotAvailability(
+  doctorId: string,
+  date: string,
+): Promise<SlotAvailability> {
+  if (USE_MOCK) return { slots: MOCK_SLOTS, workingSlots: MOCK_WORKING_SLOTS };
+  const { data } = await api.get(`/doctors/${doctorId}/slots`, {
+    params: { date },
+  });
+  return {
+    slots: data.slots ?? [],
+    workingSlots: data.workingSlots ?? data.slots ?? [],
+  };
+}
+
 export async function fetchSlots(
   doctorId: string,
   date: string,
 ): Promise<string[]> {
-  if (USE_MOCK) return MOCK_SLOTS;
-  const { data } = await api.get(`/doctors/${doctorId}/slots`, {
-    params: { date },
-  });
-  return data.slots;
+  return (await fetchSlotAvailability(doctorId, date)).slots;
 }
