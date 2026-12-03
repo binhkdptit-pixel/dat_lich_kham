@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import type { Specialty } from "../types";
@@ -22,11 +28,34 @@ const SERVICE_ITEMS = [
   { label: "Khám sức khoẻ tổng quát", to: "/dich-vu" },
 ];
 
+// Cẩm nang: gom các trang nội dung cho người bệnh vào một mục
+const GUIDE_ITEMS = [
+  { label: "Sống khoẻ", to: "/song-khoe" },
+  { label: "Hỏi đáp chuyên gia", to: "/hoi-dap" },
+  { label: "Tin tức", to: "/tin-tuc" },
+];
+
+// Hỗ trợ: các trang giúp người dùng liên hệ và được hướng dẫn
+const SUPPORT_ITEMS = [
+  { label: "Hỗ trợ khách hàng", to: "/ho-tro" },
+  { label: "Liên hệ", to: "/lien-he" },
+];
+
 // Menu thả xuống đơn giản: danh sách liên kết hiện khi di chuột hoặc bấm
-function SimpleDropdown({ label, items }: { label: string; items: { label: string; to: string }[] }) {
+function SimpleDropdown({
+  label,
+  items,
+}: {
+  label: string;
+  items: { label: string; to: string }[];
+}) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="pl-dd-simple" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+    <div
+      className="pl-dd-simple"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
       <button
         type="button"
         className={`pl-dropbtn${open ? " open" : ""}`}
@@ -58,6 +87,8 @@ export default function PublicLayout() {
   const [active, setActive] = useState<Specialty | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
+  const [navOpen, setNavOpen] = useState(false); // menu trên điện thoại
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   // Lấy chuyên khoa thật từ API cho menu
@@ -70,6 +101,18 @@ export default function PublicLayout() {
       })
       .catch(() => {});
   }, []);
+
+  // Đổ bóng cho thanh đầu trang khi cuộn; đổi trang thì đóng menu điện thoại
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => {
+    setNavOpen(false);
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   // Khách bấm đặt lịch sẽ được chuyển về đây kèm yêu cầu đăng nhập: mở hộp thoại,
   // rồi xoá yêu cầu khỏi lịch sử để tải lại trang không mở lại hộp thoại
@@ -86,11 +129,13 @@ export default function PublicLayout() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
+        setNavOpen(false);
         setPromptOpen(false);
       }
     };
     const onDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+      if (menuRef.current && !menuRef.current.contains(e.target as Node))
+        setMenuOpen(false);
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
@@ -109,100 +154,151 @@ export default function PublicLayout() {
     <div className="pl-root">
       <div className="pl-topbar">
         <div className="pl-container pl-topbar-inner">
-          <span>Hotline: <strong>{HOTLINE}</strong></span>
-          <span>{ADDRESS}</span>
+          <span>
+            Hotline: <strong>{HOTLINE}</strong>
+          </span>
+          <span className="pl-topbar-right">
+            {EMAIL} · {ADDRESS}
+          </span>
         </div>
       </div>
 
-      <header className="pl-header">
-        <div className="pl-container pl-header-inner">
-          <Link to="/" className="pl-brand">
-            <span className="pl-logo" aria-hidden="true">+</span>
-            <span>
-              <strong>{BRAND_NAME}</strong>
-              <small>{BRAND_SUB}</small>
-            </span>
-          </Link>
+      <div className={`pl-sticky${scrolled ? " scrolled" : ""}`}>
+        <header className="pl-header">
+          <div className="pl-container pl-header-inner">
+            <Link to="/" className="pl-brand">
+              <span className="pl-logo" aria-hidden="true">
+                +
+              </span>
+              <span>
+                <strong>{BRAND_NAME}</strong>
+                <small>{BRAND_SUB}</small>
+              </span>
+            </Link>
 
-          <div className="pl-header-actions">
-            {user ? (
-              <>
-                <Link to={`${homeByRole(user.role)}/ho-so`} className="pl-link">{user.name}</Link>
-                <button type="button" className="pl-btn-ghost" onClick={onLogout}>Đăng xuất</button>
-              </>
-            ) : (
-              <>
-                <Link to="/dang-nhap" className="pl-link">Đăng nhập</Link>
-                <Link to="/dang-ky" className="pl-btn-ghost">Đăng ký</Link>
-              </>
-            )}
-            <Link to="/patient" className="pl-btn-primary">Đặt lịch khám</Link>
-          </div>
-        </div>
-      </header>
-
-      <nav className="pl-nav">
-        <div className="pl-container pl-nav-inner">
-          <NavLink to="/gioi-thieu">Giới thiệu</NavLink>
-
-          <div
-            className="pl-dropdown"
-            ref={menuRef}
-            onMouseEnter={() => setMenuOpen(true)}
-            onMouseLeave={() => setMenuOpen(false)}
-          >
             <button
               type="button"
-              className={`pl-dropbtn${menuOpen ? " open" : ""}`}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen((v) => !v)}
+              className="pl-burger"
+              aria-label={navOpen ? "Đóng menu" : "Mở menu"}
+              aria-expanded={navOpen}
+              onClick={() => setNavOpen((v) => !v)}
             >
-              Chuyên khoa <span aria-hidden="true">▾</span>
+              <span />
+              <span />
+              <span />
             </button>
 
-            {menuOpen && (
-              <div className="pl-mega">
-                <ul className="pl-mega-list">
-                  {specialties.map((s) => (
-                    <li key={s._id}>
-                      <button
-                        type="button"
-                        className={s._id === active?._id ? "on" : ""}
-                        onMouseEnter={() => setActive(s)}
-                        onFocus={() => setActive(s)}
-                        onClick={() => {
-                          setMenuOpen(false);
-                          navigate("/bac-si");
-                        }}
+            <div className="pl-header-actions">
+              {user ? (
+                <>
+                  <Link
+                    to={`${homeByRole(user.role)}/ho-so`}
+                    className="pl-link pl-user"
+                  >
+                    <span className="pl-avatar" aria-hidden="true">
+                      {user.name.trim().charAt(0).toUpperCase()}
+                    </span>
+                    <span className="pl-user-name">{user.name}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    className="pl-btn-ghost"
+                    onClick={onLogout}
+                  >
+                    Đăng xuất
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/dang-nhap" className="pl-link">
+                    Đăng nhập
+                  </Link>
+                  <Link to="/dang-ky" className="pl-btn-ghost">
+                    Đăng ký
+                  </Link>
+                </>
+              )}
+              <Link to="/patient" className="pl-btn-primary">
+                Đặt lịch khám
+              </Link>
+            </div>
+          </div>
+        </header>
+
+        <nav
+          className={`pl-nav${navOpen ? " open" : ""}`}
+          aria-label="Menu chính"
+        >
+          <div className="pl-container pl-nav-inner">
+            <NavLink to="/gioi-thieu">Giới thiệu</NavLink>
+
+            <div
+              className="pl-dropdown"
+              ref={menuRef}
+              onMouseEnter={() => setMenuOpen(true)}
+              onMouseLeave={() => setMenuOpen(false)}
+            >
+              <button
+                type="button"
+                className={`pl-dropbtn${menuOpen ? " open" : ""}`}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((v) => !v)}
+              >
+                Chuyên khoa <span aria-hidden="true">▾</span>
+              </button>
+
+              {menuOpen && (
+                <div className="pl-mega">
+                  <ul className="pl-mega-list">
+                    {specialties.map((s) => (
+                      <li key={s._id}>
+                        <button
+                          type="button"
+                          className={s._id === active?._id ? "on" : ""}
+                          onMouseEnter={() => setActive(s)}
+                          onFocus={() => setActive(s)}
+                          onClick={() => {
+                            setMenuOpen(false);
+                            navigate("/bac-si");
+                          }}
+                        >
+                          {s.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {active && (
+                    <div className="pl-mega-detail">
+                      <h4>{active.name}</h4>
+                      <p>
+                        {active.description ||
+                          "Thông tin chuyên khoa đang được cập nhật."}
+                      </p>
+                      <Link
+                        to="/bac-si"
+                        className="pl-btn-primary"
+                        onClick={() => setMenuOpen(false)}
                       >
-                        {s.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                {active && (
-                  <div className="pl-mega-detail">
-                    <h4>{active.name}</h4>
-                    <p>{active.description || "Thông tin chuyên khoa đang được cập nhật."}</p>
-                    <Link to="/bac-si" className="pl-btn-primary" onClick={() => setMenuOpen(false)}>
-                      Xem bác sĩ
-                    </Link>
-                  </div>
-                )}
-              </div>
+                        Xem bác sĩ
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <NavLink to="/bac-si">Đội ngũ bác sĩ</NavLink>
+            <SimpleDropdown label="Dịch vụ Y tế" items={SERVICE_ITEMS} />
+            <SimpleDropdown label="Cẩm nang sức khoẻ" items={GUIDE_ITEMS} />
+            <SimpleDropdown label="Hỗ trợ" items={SUPPORT_ITEMS} />
+            {user && (
+              <NavLink to={homeByRole(user.role)} className="pl-nav-me">
+                Khu vực của tôi
+              </NavLink>
             )}
           </div>
-
-          <NavLink to="/bac-si">Đội ngũ bác sĩ</NavLink>
-          <SimpleDropdown label="Dịch vụ Y tế" items={SERVICE_ITEMS} />
-          <NavLink to="/song-khoe">Sống khoẻ</NavLink>
-          <NavLink to="/hoi-dap">Hỏi đáp chuyên gia</NavLink>
-          <NavLink to="/ho-tro">Hỗ trợ khách hàng</NavLink>
-          <NavLink to="/tin-tuc">Tin tức</NavLink>
-          <NavLink to="/lien-he">Liên hệ</NavLink>
-          {user && <NavLink to={homeByRole(user.role)}>Khu vực của tôi</NavLink>}
-        </div>
-      </nav>
+        </nav>
+      </div>
 
       <main className="pl-main">
         <Outlet />
@@ -222,31 +318,56 @@ export default function PublicLayout() {
           </div>
           <div>
             <strong>Dịch vụ</strong>
-            <p><Link to="/bac-si">Đội ngũ bác sĩ</Link></p>
-            <p><Link to="/patient">Đặt lịch khám</Link></p>
+            <p>
+              <Link to="/bac-si">Đội ngũ bác sĩ</Link>
+            </p>
+            <p>
+              <Link to="/patient">Đặt lịch khám</Link>
+            </p>
           </div>
           <div>
             <strong>Tài khoản</strong>
             {user ? (
               <>
-                <p><Link to={`${homeByRole(user.role)}/ho-so`}>Hồ sơ của tôi</Link></p>
-                <p><button type="button" className="pl-footer-link" onClick={onLogout}>Đăng xuất</button></p>
+                <p>
+                  <Link to={`${homeByRole(user.role)}/ho-so`}>
+                    Hồ sơ của tôi
+                  </Link>
+                </p>
+                <p>
+                  <button
+                    type="button"
+                    className="pl-footer-link"
+                    onClick={onLogout}
+                  >
+                    Đăng xuất
+                  </button>
+                </p>
               </>
             ) : (
               <>
-                <p><Link to="/dang-nhap">Đăng nhập</Link></p>
-                <p><Link to="/dang-ky">Đăng ký</Link></p>
+                <p>
+                  <Link to="/dang-nhap">Đăng nhập</Link>
+                </p>
+                <p>
+                  <Link to="/dang-ky">Đăng ký</Link>
+                </p>
               </>
             )}
           </div>
         </div>
-        <div className="pl-copy">© {new Date().getFullYear()} {BRAND_NAME}</div>
+        <div className="pl-copy">
+          © {new Date().getFullYear()} {BRAND_NAME}
+        </div>
       </footer>
 
       <ZaloChat />
 
       {promptOpen && (
-        <div className="pl-modal-backdrop" onMouseDown={() => setPromptOpen(false)}>
+        <div
+          className="pl-modal-backdrop"
+          onMouseDown={() => setPromptOpen(false)}
+        >
           <div
             className="pl-modal"
             role="dialog"
@@ -254,11 +375,19 @@ export default function PublicLayout() {
             aria-labelledby="pl-modal-title"
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <button type="button" className="pl-modal-close" aria-label="Đóng" onClick={() => setPromptOpen(false)}>
+            <button
+              type="button"
+              className="pl-modal-close"
+              aria-label="Đóng"
+              onClick={() => setPromptOpen(false)}
+            >
               ×
             </button>
             <h3 id="pl-modal-title">Đăng nhập để đặt lịch khám</h3>
-            <p>Chọn bác sĩ, ngày và khung giờ còn trống. Nếu chưa có tài khoản, đăng ký chỉ mất khoảng một phút.</p>
+            <p>
+              Chọn bác sĩ, ngày và khung giờ còn trống. Nếu chưa có tài khoản,
+              đăng ký chỉ mất khoảng một phút.
+            </p>
             <div className="pl-modal-actions">
               <Link
                 to="/dang-nhap"
@@ -268,11 +397,19 @@ export default function PublicLayout() {
               >
                 Đăng nhập
               </Link>
-              <Link to="/dang-ky" className="pl-btn-ghost" onClick={() => setPromptOpen(false)}>
+              <Link
+                to="/dang-ky"
+                className="pl-btn-ghost"
+                onClick={() => setPromptOpen(false)}
+              >
                 Đăng ký tài khoản
               </Link>
             </div>
-            <button type="button" className="pl-modal-later" onClick={() => setPromptOpen(false)}>
+            <button
+              type="button"
+              className="pl-modal-later"
+              onClick={() => setPromptOpen(false)}
+            >
               Để sau
             </button>
           </div>
