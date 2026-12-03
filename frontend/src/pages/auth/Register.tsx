@@ -2,6 +2,7 @@ import { FormEvent, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { getErrorMessage } from "../../utils/error";
+import { isValidPhone, normalizePhone, PHONE_HINT } from "../../utils/phone";
 import { homeByRole } from "../../utils/role";
 import "./auth.css";
 
@@ -20,6 +21,10 @@ export default function Register() {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!isValidPhone(phone)) {
+      setError(PHONE_HINT);
+      return;
+    }
     if (password !== confirm) {
       setError("Mật khẩu xác nhận không khớp");
       return;
@@ -27,8 +32,7 @@ export default function Register() {
     setError("");
     setSubmitting(true);
     try {
-      // Server luôn gán vai trò bệnh nhân; khi user được cập nhật, Navigate ở trên sẽ chuyển trang
-      await register({ name, email, password, phone: phone || undefined });
+      await register({ name, email, password, phone: normalizePhone(phone) });
     } catch (err) {
       setError(getErrorMessage(err));
       setSubmitting(false);
@@ -48,9 +52,18 @@ export default function Register() {
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label>
-          Số điện thoại (không bắt buộc)
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={15} />
+          Số điện thoại
+          <input
+            type="tel"
+            inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            required
+            maxLength={20}
+            placeholder="0901234567"
+          />
         </label>
+        <small className="auth-muted">{PHONE_HINT}</small>
         <label>
           Mật khẩu (tối thiểu 6 ký tự)
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />

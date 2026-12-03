@@ -1,3 +1,4 @@
+import { normalizePhone, PHONE_REGEX, PHONE_MESSAGE } from "./phone";
 import { body, param, query } from "express-validator";
 
 const ROLES = ["patient", "doctor", "admin"];
@@ -27,8 +28,8 @@ export const createUserRules = [
     .isLength({ min: 6 }).withMessage("Mật khẩu tối thiểu 6 ký tự"),
   body("phone")
     .optional()
-    .isString().withMessage("Số điện thoại phải là chuỗi")
-    .isLength({ max: 15 }).withMessage("Số điện thoại tối đa 15 ký tự"),
+    .customSanitizer(normalizePhone)
+    .matches(PHONE_REGEX).withMessage(PHONE_MESSAGE),
   body("role")
     .optional()
     .isIn(ROLES).withMessage("Vai trò không hợp lệ"),
@@ -48,8 +49,8 @@ export const updateUserRules = [
     .isEmail().withMessage("Email không hợp lệ"),
   body("phone")
     .optional()
-    .isString().withMessage("Số điện thoại phải là chuỗi")
-    .isLength({ max: 15 }).withMessage("Số điện thoại tối đa 15 ký tự"),
+    .customSanitizer(normalizePhone)
+    .matches(PHONE_REGEX).withMessage(PHONE_MESSAGE),
   body("role")
     .optional()
     .isIn(ROLES).withMessage("Vai trò không hợp lệ"),
