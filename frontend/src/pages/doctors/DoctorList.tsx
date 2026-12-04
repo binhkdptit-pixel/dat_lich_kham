@@ -59,6 +59,9 @@ export default function DoctorList() {
           <div className="doctor-grid">
             {pageItems.map((d) => (
               <Link key={d._id} to={`/bac-si/${d._id}`} className="doctor-card">
+                {d.avatarUrl && (
+                  <img className="doctor-card-photo" src={d.avatarUrl} alt={`Ảnh ${d.user?.name ?? "bác sĩ"}`} />
+                )}
                 <h3>{d.user?.name ?? "Bác sĩ"}</h3>
                 <p className="doctor-meta">{d.specialty?.name}</p>
                 <p className="doctor-meta">{d.experience} năm kinh nghiệm</p>
