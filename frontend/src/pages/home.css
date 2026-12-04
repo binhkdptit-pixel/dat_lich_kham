@@ -1004,7 +1004,6 @@
     transform: none;
   }
 }
-/* ================= HIỆU ỨNG KIỂU ELEMENTOR (dán vào CUỐI file home.css) ================= */
 
 /* 1. Chữ lớn, sát chữ (tiêu đề lớn có letter-spacing âm, line-height 1.1) */
 .hm-hero h1 {
@@ -1158,5 +1157,352 @@
   }
   .hm-progress {
     display: none;
+  }
+}
+
+/* 1. Nhịp tim (ECG): vệt sáng chạy dọc đường điện tâm đồ ở hero và khối kêu gọi */
+.hm-ecg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  bottom: 100px;
+  height: 110px;
+  pointer-events: none;
+  z-index: 0;
+}
+.hm-ecg path {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.hm-ecg-base {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+.hm-ecg-run {
+  stroke: #ffb066;
+  stroke-dasharray: 0.1 1.3;
+  stroke-dashoffset: 0.1;
+  filter: drop-shadow(0 0 6px rgba(255, 176, 102, 0.95));
+  animation: hm-ecg 5s linear infinite;
+}
+@keyframes hm-ecg {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+.hm-cta .hm-ecg {
+  top: 50%;
+  bottom: auto;
+  height: 90px;
+  transform: translateY(-50%);
+  opacity: 0.55;
+  z-index: 0;
+}
+
+/* 2. Biểu tượng y tế trôi lơ lửng ở hero (dấu cộng và vòng tròn) */
+.hm-float {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.5;
+  animation: hm-drift 12s ease-in-out infinite;
+}
+.hm-float::before,
+.hm-float::after {
+  content: "";
+  position: absolute;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 3px;
+}
+.hm-float::before {
+  inset: 38% 0;
+}
+.hm-float::after {
+  inset: 0 38%;
+}
+.hm-float--1 {
+  width: 26px;
+  height: 26px;
+  top: 14%;
+  left: 46%;
+}
+.hm-float--2 {
+  width: 16px;
+  height: 16px;
+  top: 62%;
+  left: 42%;
+  animation-delay: -4s;
+  background: none;
+}
+.hm-float--3 {
+  width: 38px;
+  height: 38px;
+  top: 22%;
+  right: 4%;
+  animation-delay: -7s;
+}
+.hm-float--3::before,
+.hm-float--3::after {
+  background: rgba(255, 176, 102, 0.55);
+}
+.hm-float--4,
+.hm-float--5 {
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+}
+.hm-float--4::before,
+.hm-float--4::after,
+.hm-float--5::before,
+.hm-float--5::after {
+  display: none;
+}
+.hm-float--4 {
+  width: 54px;
+  height: 54px;
+  bottom: 34%;
+  left: 3%;
+  animation-delay: -2s;
+}
+.hm-float--5 {
+  width: 22px;
+  height: 22px;
+  top: 40%;
+  left: 50%;
+  animation-delay: -9s;
+}
+@keyframes hm-drift {
+  50% {
+    transform: translate(14px, -22px) rotate(25deg);
+  }
+}
+
+/* 3. Chữ tiêu đề hiện lên từng từ một */
+.hm-hero h1 {
+  animation: none;
+  font-size: clamp(34px, 5vw, 62px);
+  text-wrap: balance;
+}
+.hm-w {
+  display: inline-block;
+  animation: hm-word 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms + 250ms);
+}
+@keyframes hm-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(4deg);
+    filter: blur(6px);
+  }
+}
+
+/* 4. Nút "Đặt lịch ngay" đập như nhịp tim */
+.hm-pulse {
+  animation: hm-beat-ring 2.4s ease-out infinite;
+}
+@keyframes hm-beat-ring {
+  0% {
+    box-shadow:
+      0 8px 20px rgba(245, 130, 32, 0.4),
+      0 0 0 0 rgba(245, 130, 32, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 8px 20px rgba(245, 130, 32, 0.4),
+      0 0 0 18px rgba(245, 130, 32, 0);
+  }
+}
+
+/* 5. Ảnh hero nghiêng 3D nhẹ theo con trỏ chuột */
+.hm-hero-media {
+  transform: perspective(1000px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  transform-style: preserve-3d;
+}
+.hm-hero-media .hm-hero-img {
+  transition: box-shadow 0.25s;
+}
+.hm-hero-media:hover .hm-hero-img {
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* 6. Thẻ minh hoạ đặt lịch: tự chọn giờ rồi gửi lịch, lặp lại */
+.hm-demo {
+  position: absolute;
+  left: -28px;
+  bottom: -34px;
+  width: 230px;
+  padding: 14px;
+  z-index: 2;
+  background: #fff;
+  color: var(--navy);
+  border-radius: 20px;
+  box-shadow: var(--sh-lg);
+  transform: translateZ(40px);
+  animation: hm-bob 6s ease-in-out infinite;
+}
+.hm-demo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.hm-demo-top i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: hm-pulse 2s infinite;
+}
+.hm-demo-day {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.hm-demo-day svg {
+  width: 18px;
+  height: 18px;
+  color: var(--o);
+}
+.hm-demo-slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.hm-demo-slots span {
+  text-align: center;
+  padding: 7px 0;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+.hm-demo-slots .busy {
+  background: #f1f5f9;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+.hm-demo.step-1 .pick,
+.hm-demo.step-2 .pick,
+.hm-demo.step-3 .pick {
+  background: var(--o);
+  color: #fff;
+  transform: scale(1.08);
+  box-shadow: 0 6px 14px rgba(245, 130, 32, 0.4);
+}
+.hm-demo-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 0;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    background 0.3s,
+    transform 0.15s;
+}
+.hm-demo-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.hm-demo.step-2 .hm-demo-btn {
+  transform: scale(0.94);
+  background: var(--navy2);
+}
+.hm-demo.step-3 .hm-demo-btn {
+  background: #16a34a;
+  animation: hm-stamp 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes hm-stamp {
+  from {
+    transform: scale(0.8);
+  }
+}
+
+/* 7. Số bước đặt lịch "đập" một nhịp khi hiện ra, kèm vòng sóng lan */
+.hm-step-no {
+  position: relative;
+}
+.hm-steps li.is-in .hm-step-no {
+  animation: hm-beat 0.9s ease 0.35s both;
+}
+.hm-steps li.is-in .hm-step-no::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--o);
+  animation: hm-ripple 1.2s ease-out 0.4s both;
+}
+@keyframes hm-beat {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.28);
+  }
+  60% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes hm-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.3);
+  }
+}
+
+@media (max-width: 1000px) {
+  .hm-demo {
+    left: 8px;
+    bottom: -28px;
+  }
+  .hm-ecg {
+    bottom: 90px;
+  }
+}
+@media (max-width: 600px) {
+  .hm-demo {
+    width: 190px;
+    padding: 11px;
+  }
+  .hm-float--3,
+  .hm-float--5 {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-ecg-run {
+    display: none;
+  }
+  .hm-hero-media {
+    transform: none;
   }
 }

@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import { Link } from "react-router-dom";
 import { useSpecialtyStore } from "../stores/specialtyStore";
 import { useDoctorStore } from "../stores/doctorStore";
@@ -294,6 +300,96 @@ function CountUp({ value, suffix = "" }: { value: number; suffix?: string }) {
   );
 }
 
+// Đường điện tâm đồ (ECG): nền phẳng, cứ một đoạn lại có một nhịp tim
+const ECG_PATH = (() => {
+  let d = "M0 60";
+  for (let i = 0; i < 4; i++) {
+    d +=
+      " h200 l10 -8 l10 8 h40 l10 10 l12 -54 l12 64 l10 -20 h70 l14 -14 l20 14";
+  }
+  return d + " h300";
+})();
+
+// Nhịp tim chạy ngang: đường mờ làm nền, một vệt sáng chạy dọc theo đường đó
+function Ecg() {
+  return (
+    <svg
+      className="hm-ecg"
+      viewBox="0 0 1932 120"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path className="hm-ecg-base" d={ECG_PATH} pathLength={1} />
+      <path className="hm-ecg-run" d={ECG_PATH} pathLength={1} />
+    </svg>
+  );
+}
+
+// Tách chữ thành từng từ để mỗi từ hiện lên lần lượt
+function Words({ text, from = 0 }: { text: string; from?: number }) {
+  return (
+    <>
+      {text.split(" ").map((w, i) => (
+        <span
+          key={i}
+          className="hm-w"
+          style={{ "--i": from + i } as CSSProperties}
+        >
+          {w}
+          {"\u00a0"}
+        </span>
+      ))}
+    </>
+  );
+}
+
+// Thẻ minh hoạ tự chạy: chọn giờ, bấm xác nhận, hiện "đã gửi" rồi lặp lại
+const DEMO_SLOTS = ["08:30", "09:00", "09:30", "10:00"];
+function BookingDemo() {
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const reduce = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (reduce) {
+      setStep(3);
+      return;
+    }
+    const t = setInterval(() => setStep((v) => (v + 1) % 4), 1500);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className={`hm-demo step-${step}`} aria-hidden="true">
+      <div className="hm-demo-top">
+        <span>Minh hoạ đặt lịch</span>
+        <i />
+      </div>
+      <div className="hm-demo-day">
+        <Icon name="calendar" /> Chọn giờ khám
+      </div>
+      <div className="hm-demo-slots">
+        {DEMO_SLOTS.map((t) => (
+          <span
+            key={t}
+            className={t === "09:00" ? "pick" : t === "09:30" ? "busy" : ""}
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+      <div className="hm-demo-btn">
+        {step >= 3 ? (
+          <>
+            <Icon name="check" /> Đã gửi lịch hẹn
+          </>
+        ) : (
+          "Xác nhận đặt lịch"
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Chữ cái đầu hiển thị trong ảnh đại diện của bác sĩ
 const initial = (name: string) =>
   name.trim().split(/\s+/).pop()?.charAt(0).toUpperCase() ?? "B";
@@ -362,6 +458,20 @@ export default function Home() {
     };
   }, []);
 
+  // Ảnh hero nghiêng nhẹ theo con trỏ chuột
+  const onTilt = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--ry", `${x * 8}deg`);
+    el.style.setProperty("--rx", `${-y * 8}deg`);
+  };
+  const onTiltEnd = (e: ReactMouseEvent<HTMLDivElement>) => {
+    e.currentTarget.style.setProperty("--ry", "0deg");
+    e.currentTarget.style.setProperty("--rx", "0deg");
+  };
+
   const featuredSpecialties = specialties.slice(0, FEATURED_SPECIALTIES);
   const featuredDoctors = doctors.slice(0, FEATURED_DOCTORS);
   const delay = (i: number) => ({ "--d": `${i * 70}ms` }) as CSSProperties;
@@ -373,21 +483,31 @@ export default function Home() {
       <section className="hm-hero">
         <span className="hm-blob hm-blob--1" aria-hidden="true" />
         <span className="hm-blob hm-blob--2" aria-hidden="true" />
+        <span className="hm-float hm-float--1" aria-hidden="true" />
+        <span className="hm-float hm-float--2" aria-hidden="true" />
+        <span className="hm-float hm-float--3" aria-hidden="true" />
+        <span className="hm-float hm-float--4" aria-hidden="true" />
+        <span className="hm-float hm-float--5" aria-hidden="true" />
+        <Ecg />
         <div className="hm-wrap hm-hero-grid">
           <div className="hm-hero-text">
             <span className="hm-badge">
               <i /> Đặt lịch khám trực tuyến
             </span>
             <h1>
-              Đặt lịch khám <em>nhanh chóng</em>,<br />
-              không phải chờ đợi
+              <Words text="Đặt lịch khám" />
+              <em>
+                <Words text="nhanh chóng" from={3} />
+              </em>
+              <br />
+              <Words text="không phải chờ đợi" from={5} />
             </h1>
             <p className="hm-lead">
               Chọn bác sĩ, chọn khung giờ còn trống và nhận xác nhận ngay trên
               điện thoại. Không cần gọi điện, không cần xếp hàng.
             </p>
             <div className="hm-actions">
-              <Link to="/patient" className="hm-btn hm-btn--accent">
+              <Link to="/patient" className="hm-btn hm-btn--accent hm-pulse">
                 Đặt lịch ngay <Icon name="arrow" />
               </Link>
               <Link to="/bac-si" className="hm-btn hm-btn--glass">
@@ -404,15 +524,17 @@ export default function Home() {
               </span>
             </a>
           </div>
-          <div className="hm-hero-media">
+          <div
+            className="hm-hero-media"
+            onMouseMove={onTilt}
+            onMouseLeave={onTiltEnd}
+          >
             <Photo
               src={HERO_IMAGE}
               alt="Bác sĩ đang tư vấn cho bệnh nhân"
               className="hm-hero-img"
             />
-            <div className="hm-chip hm-chip--a">
-              <Icon name="check" /> Xác nhận lịch rõ ràng
-            </div>
+            <BookingDemo />
             <div className="hm-chip hm-chip--b">
               <Icon name="clock" /> Chọn giờ còn trống
             </div>
@@ -696,6 +818,7 @@ export default function Home() {
       <section className="hm-cta-band">
         <div className="hm-wrap">
           <div className="hm-cta" data-reveal>
+            <Ecg />
             <div>
               <h2>Sức khoẻ của bạn là ưu tiên của chúng tôi</h2>
               <p>
