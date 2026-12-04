@@ -1004,3 +1004,159 @@
     transform: none;
   }
 }
+/* ================= HIỆU ỨNG KIỂU ELEMENTOR (dán vào CUỐI file home.css) ================= */
+
+/* 1. Chữ lớn, sát chữ (tiêu đề lớn có letter-spacing âm, line-height 1.1) */
+.hm-hero h1 {
+  font-size: clamp(36px, 6vw, 72px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.hm-head h2,
+.hm-h2,
+.hm-cta h2 {
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+/* 2. Thanh tiến độ cuộn trang ở mép trên */
+.hm-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--o), #ffb066);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+
+/* 3. Nút: nhấn lún xuống (scale 0.95), rê chuột phóng nhẹ, có vệt sáng quét qua */
+.hm-btn {
+  position: relative;
+  overflow: hidden;
+}
+.hm-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+.hm-btn:active {
+  transform: scale(0.95);
+  transition-duration: 0.08s;
+}
+.hm-btn--accent::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -80%;
+  width: 50%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+  transform: skewX(-20deg);
+}
+.hm-btn--accent:hover::after {
+  left: 130%;
+  transition: left 0.7s ease;
+}
+
+/* 4. Vầng sáng đi theo con trỏ chuột trên thẻ */
+.hm-card,
+.hm-short {
+  position: relative;
+}
+.hm-card::before,
+.hm-short::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(29, 111, 224, 0.13),
+    transparent 70%
+  );
+  transition: opacity 0.3s;
+}
+.hm-card:hover::before,
+.hm-short:hover::before {
+  opacity: 1;
+}
+
+/* 5. Ảnh dịch vụ "mở ra" từ trên xuống khi cuộn tới */
+.hm-service[data-reveal] .hm-service-media {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s;
+}
+.hm-service[data-reveal].is-in .hm-service-media {
+  clip-path: inset(0);
+}
+
+/* 6. Dải chữ chạy ngang vô tận, dừng khi rê chuột */
+.hm-marquee {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  padding: 18px 0;
+}
+.hm-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: hm-marq 38s linear infinite;
+}
+.hm-marquee:hover .hm-marquee-track {
+  animation-play-state: paused;
+}
+.hm-marquee-track span {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+  font:
+    700 clamp(22px, 3vw, 34px) "Lora",
+    Georgia,
+    serif;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+  opacity: 0.85;
+}
+.hm-marquee-track span::after {
+  content: "✚";
+  font-size: 0.55em;
+  color: var(--o);
+}
+@keyframes hm-marq {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* 7. Gạch chân trượt cho liên kết trong trang */
+.hm-link,
+.hm-login-hint a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px
+    no-repeat;
+  transition: background-size 0.3s;
+}
+.hm-link:hover,
+.hm-login-hint a:hover {
+  background-size: 100% 2px;
+  text-decoration: none;
+}
+
+/* 8. Đầu trang thu nhỏ lại khi cuộn (dán thêm vào CUỐI file public-layout.css) */
+@media (prefers-reduced-motion: reduce) {
+  .hm-marquee-track {
+    animation: none;
+  }
+  .hm-progress {
+    display: none;
+  }
+}

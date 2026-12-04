@@ -58,6 +58,9 @@ const SERVICES = [
   },
 ];
 
+// Dải chữ chạy ngang (lấy từ tên các dịch vụ)
+const MARQUEE = SERVICES.map((s) => s.title);
+
 /* CHỖ 3: LỐI TẮT "Bạn muốn làm gì?" */
 type IconName =
   | "calendar"
@@ -332,12 +335,40 @@ export default function Home() {
     return () => io.disconnect();
   }, [specialties.length, doctors.length]);
 
+  // Thanh tiến độ cuộn trang và vầng sáng đi theo chuột trên thẻ
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const onScroll = () => {
+      const h = document.documentElement;
+      const p = h.scrollTop / Math.max(h.scrollHeight - h.clientHeight, 1);
+      root.style.setProperty("--progress", String(p));
+    };
+    const onMove = (e: PointerEvent) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>(
+        ".hm-card, .hm-short",
+      );
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    root.addEventListener("pointermove", onMove);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      root.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+
   const featuredSpecialties = specialties.slice(0, FEATURED_SPECIALTIES);
   const featuredDoctors = doctors.slice(0, FEATURED_DOCTORS);
   const delay = (i: number) => ({ "--d": `${i * 70}ms` }) as CSSProperties;
 
   return (
     <div className="hm" ref={rootRef}>
+      <div className="hm-progress" aria-hidden="true" />
       {/* 1. Hero */}
       <section className="hm-hero">
         <span className="hm-blob hm-blob--1" aria-hidden="true" />
@@ -390,6 +421,7 @@ export default function Home() {
       </section>
 
       {/* 2. Lối tắt, đè lên mép hero */}
+
       <section className="hm-wrap hm-shortcuts" aria-label="Bạn muốn làm gì?">
         {SHORTCUTS.map((s, i) => (
           <Link
@@ -440,6 +472,15 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Dải chữ chạy ngang */}
+      <div className="hm-marquee" aria-hidden="true">
+        <div className="hm-marquee-track">
+          {[...MARQUEE, ...MARQUEE].map((t, i) => (
+            <span key={i}>{t}</span>
+          ))}
+        </div>
+      </div>
 
       {/* 4. Dịch vụ */}
       <section className="hm-section">
