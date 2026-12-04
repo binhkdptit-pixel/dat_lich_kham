@@ -1506,3 +1506,357 @@
     transform: none;
   }
 }
+
+/* ============================================================
+   MOTION REFINEMENT — từ Dịch vụ đến cuối trang
+   Chuyển động có kiểm soát, ưu tiên transform/opacity để nhẹ máy.
+   ============================================================ */
+.hm-section {
+  position: relative;
+  isolation: isolate;
+}
+.hm-section--tint::before {
+  content: "";
+  position: absolute;
+  width: min(34vw, 420px);
+  height: min(34vw, 420px);
+  right: -170px;
+  top: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(7, 91, 222, 0.075), transparent 68%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Reveal sâu hơn nhưng không giật; mỗi phần tử nhận delay qua --d */
+.hm [data-reveal] {
+  will-change: opacity, transform;
+  transition-property: opacity, transform;
+  transition-duration: 0.78s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hm .hm-head[data-reveal] {
+  transform: translate3d(0, 24px, 0);
+}
+.hm .hm-head[data-reveal].is-in {
+  transform: translate3d(0, 0, 0);
+}
+.hm .hm-service[data-reveal] {
+  transform: translate3d(0, 34px, 0) scale(0.985);
+}
+.hm .hm-service[data-reveal].is-in {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+.hm .hm-specialty[data-reveal],
+.hm .hm-doctor[data-reveal],
+.hm .hm-steps li[data-reveal],
+.hm .hm-status li[data-reveal],
+.hm .hm-prepare li[data-reveal],
+.hm .hm-faq details[data-reveal] {
+  transform: translate3d(0, 28px, 0);
+}
+.hm .hm-specialty[data-reveal].is-in,
+.hm .hm-doctor[data-reveal].is-in,
+.hm .hm-steps li[data-reveal].is-in,
+.hm .hm-status li[data-reveal].is-in,
+.hm .hm-prepare li[data-reveal].is-in,
+.hm .hm-faq details[data-reveal].is-in {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Thẻ dịch vụ: viền sáng tinh tế, ảnh có chiều sâu */
+.hm-service,
+.hm-specialty,
+.hm-doctor {
+  border: 1px solid rgba(8, 38, 93, 0.075);
+  box-shadow: 0 8px 26px rgba(8, 38, 93, 0.055);
+  backface-visibility: hidden;
+}
+.hm-service::after,
+.hm-specialty::after,
+.hm-doctor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(7, 91, 222, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.hm-service:hover::after,
+.hm-specialty:hover::after,
+.hm-doctor:hover::after {
+  opacity: 1;
+}
+.hm-service:hover .hm-service-img {
+  transform: scale(1.055);
+}
+.hm-service-media {
+  position: relative;
+}
+.hm-service-media::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(8, 38, 93, 0.12));
+  opacity: 0.45;
+  pointer-events: none;
+}
+.hm-service-body h3 {
+  transition:
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+.hm-service:hover .hm-service-body h3 {
+  color: var(--blue);
+  transform: translateX(3px);
+}
+
+/* Chuyên khoa: icon xoay nhẹ và nền chuyển sắc */
+.hm-specialty {
+  overflow: hidden;
+  isolation: isolate;
+}
+.hm-specialty::before {
+  z-index: -1;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(7, 91, 222, 0.11),
+    transparent 72%
+  );
+}
+.hm-specialty .hm-ico {
+  box-shadow: 0 7px 18px rgba(7, 91, 222, 0.1);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.3s,
+    color 0.3s;
+}
+.hm-specialty:hover .hm-ico {
+  transform: translateY(-3px) rotate(-8deg) scale(1.08);
+}
+
+/* Các bước đặt lịch: chuyển động theo nhịp, không lặp liên tục */
+.hm-steps li {
+  border: 1px solid rgba(8, 38, 93, 0.045);
+}
+.hm-steps li::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, var(--o), #ffd3a8);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hm-steps li.is-in::before {
+  transform: scaleX(1);
+}
+.hm-steps li:hover .hm-step-no {
+  box-shadow:
+    0 8px 22px rgba(8, 38, 93, 0.28),
+    0 0 0 6px rgba(245, 130, 32, 0.1);
+}
+
+/* Trạng thái lịch hẹn và chuẩn bị */
+.hm-status li {
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s ease;
+  border: 1px solid rgba(8, 38, 93, 0.045);
+}
+.hm-status li:hover {
+  transform: translateX(6px);
+  box-shadow: var(--sh-md);
+}
+.hm-pill {
+  transition:
+    transform 0.25s ease,
+    filter 0.25s ease;
+}
+.hm-status li:hover .hm-pill {
+  transform: scale(1.045);
+  filter: saturate(1.12);
+}
+.hm-prepare {
+  overflow: hidden;
+  position: relative;
+}
+.hm-prepare::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  right: -95px;
+  bottom: -125px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 24px rgba(255, 255, 255, 0.035),
+    0 0 0 48px rgba(255, 255, 255, 0.025);
+  pointer-events: none;
+}
+.hm-prepare li {
+  transition: transform 0.28s ease;
+}
+.hm-prepare li:hover {
+  transform: translateX(5px);
+}
+.hm-prepare li svg {
+  transition: transform 0.3s ease;
+}
+.hm-prepare li:hover svg {
+  transform: rotate(10deg) scale(1.12);
+}
+
+/* Bác sĩ: vòng halo chuyển động khi hover */
+.hm-doctor {
+  overflow: hidden;
+}
+.hm-avatar {
+  position: relative;
+}
+.hm-avatar::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 1px solid rgba(7, 91, 222, 0.25);
+  border-radius: 50%;
+  transform: scale(0.88);
+  opacity: 0;
+  transition:
+    transform 0.4s ease,
+    opacity 0.4s ease;
+}
+.hm-doctor:hover .hm-avatar::after {
+  transform: scale(1);
+  opacity: 1;
+}
+.hm-doctor .hm-btn {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+.hm-doctor:hover .hm-btn {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(8, 38, 93, 0.12);
+}
+
+/* FAQ: mở câu trả lời mượt, biểu tượng cộng xoay */
+.hm-faq details {
+  border: 1px solid rgba(8, 38, 93, 0.045);
+}
+.hm-faq summary {
+  transition:
+    color 0.25s ease,
+    background 0.25s ease;
+}
+.hm-faq summary:hover {
+  color: var(--blue);
+  background: rgba(234, 245, 255, 0.45);
+}
+.hm-faq-a {
+  transform-origin: top;
+}
+.hm-faq details[open] .hm-faq-a {
+  animation: hm-faq-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes hm-faq-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* CTA: ánh sáng nền dịch chuyển rất chậm, nút vẫn dễ bấm */
+.hm-cta {
+  isolation: isolate;
+}
+.hm-cta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 340px;
+  height: 340px;
+  left: 32%;
+  top: -230px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.15),
+    transparent 68%
+  );
+  animation: hm-cta-glow 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes hm-cta-glow {
+  from {
+    transform: translate3d(-35px, 0, 0) scale(0.9);
+    opacity: 0.55;
+  }
+  to {
+    transform: translate3d(90px, 80px, 0) scale(1.15);
+    opacity: 1;
+  }
+}
+.hm-cta .hm-btn {
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.3s ease;
+}
+.hm-cta .hm-btn:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(245, 130, 32, 0.35);
+}
+
+/* Giảm hiệu ứng trên thiết bị cảm ứng/thiết bị yêu cầu giảm chuyển động */
+@media (hover: none) {
+  .hm-status li:hover,
+  .hm-prepare li:hover {
+    transform: none;
+  }
+  .hm-service:hover .hm-service-img {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm [data-reveal],
+  .hm .hm-head[data-reveal],
+  .hm .hm-service[data-reveal],
+  .hm .hm-specialty[data-reveal],
+  .hm .hm-doctor[data-reveal],
+  .hm .hm-steps li[data-reveal],
+  .hm .hm-status li[data-reveal],
+  .hm .hm-prepare li[data-reveal],
+  .hm .hm-faq details[data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+  .hm-cta::before {
+    animation: none;
+  }
+  .hm-steps li::before {
+    transition: none;
+    transform: scaleX(1);
+  }
+  .hm-faq details[open] .hm-faq-a {
+    animation: none;
+  }
+  .hm-service:hover .hm-service-img,
+  .hm-specialty:hover .hm-ico,
+  .hm-doctor:hover .hm-avatar::after {
+    transform: none;
+  }
+}

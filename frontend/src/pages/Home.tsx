@@ -18,12 +18,9 @@ const HOTLINE = "0900 000 000";
 const FEATURED_SPECIALTIES = 6;
 const FEATURED_DOCTORS = 4;
 
-/* ============================================================
+/* 
    CHỖ 1: ẢNH
-   Bỏ file ảnh vào thư mục  frontend/public/images/
-   rồi ghi đường dẫn bắt đầu bằng "/images/..." như bên dưới.
-   Chưa có ảnh thì trang vẫn chạy, ô ảnh hiện khối màu thay thế.
-   ============================================================ */
+   */
 const HERO_IMAGE = "/images/hero.jpg"; // ảnh lớn đầu trang, tỉ lệ khoảng 4:3
 
 /* ============================================================
@@ -717,7 +714,7 @@ export default function Home() {
             <h2 className="hm-h2">Ý nghĩa các trạng thái</h2>
             <ul className="hm-status">
               {STATUSES.map((s) => (
-                <li key={s.cls}>
+                <li key={s.cls} data-reveal style={delay(STATUSES.indexOf(s))}>
                   <span className={`hm-pill hm-pill--${s.cls}`}>{s.name}</span>
                   <span>{s.text}</span>
                 </li>
@@ -731,7 +728,7 @@ export default function Home() {
             <h2 className="hm-h2 hm-h2--light">Bạn nên chuẩn bị</h2>
             <ul>
               {PREPARE.map((p) => (
-                <li key={p}>
+                <li key={p} data-reveal style={delay(PREPARE.indexOf(p))}>
                   <Icon name="check" /> {p}
                 </li>
               ))}
@@ -798,7 +795,7 @@ export default function Home() {
           </div>
           <div className="hm-faq" data-reveal>
             {FAQ.map((f) => (
-              <details key={f.q}>
+              <details key={f.q} data-reveal style={delay(FAQ.indexOf(f))}>
                 <summary>
                   {f.q}
                   <span className="hm-faq-ico">
@@ -830,7 +827,7 @@ export default function Home() {
               Đặt lịch khám ngay
             </Link>
           </div>
-          <p className="hm-login-hint">
+          <p className="hm-login-hint" data-reveal>
             Đã có tài khoản? <Link to="/dang-nhap">Đăng nhập</Link> · Chưa có
             tài khoản? <Link to="/dang-ky">Đăng ký</Link>
           </p>
