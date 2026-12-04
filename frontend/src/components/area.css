@@ -1,0 +1,16 @@
+/* Khung khu vực của từng vai trò: thanh trên có nút Trang chủ và menu tài khoản */
+.area-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.area-topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 12px 24px; background: #fff; border-bottom: 1px solid #e3e8ef;
+}
+.area-crumb { font-size: 14px; font-weight: 600; color: #5d6b7c; }
+.area-actions { display: flex; align-items: center; gap: 12px; }
+.area-home {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
+  border: 1.5px solid #0c2a5c; border-radius: 999px; color: #0c2a5c;
+  font-size: 13.5px; font-weight: 700; text-decoration: none;
+}
+.area-home:hover { background: #0c2a5c; color: #fff; }
+.area-home svg { width: 15px; height: 15px; }
