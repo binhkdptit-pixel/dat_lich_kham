@@ -778,3 +778,9 @@
 .pl-nav .pl-mega-detail a.pl-btn-primary:hover {
   background: var(--pl-orange-dark); border-color: var(--pl-orange-dark); color: #fff;
 }
+
+/* Dau trang gon lai khi cuon xuong */
+.pl-header-inner { transition: padding 0.25s; }
+.pl-sticky.scrolled .pl-header-inner { padding-top: 8px; padding-bottom: 8px; }
+.pl-logo { transition: transform 0.25s, width 0.25s, height 0.25s; }
+.pl-sticky.scrolled .pl-logo { width: 40px; height: 40px; font-size: 24px; }
