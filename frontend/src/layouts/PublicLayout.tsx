@@ -89,7 +89,10 @@ export default function PublicLayout() {
   const [promptOpen, setPromptOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false); // menu trên điện thoại
   const [scrolled, setScrolled] = useState(false);
+  const [userOpen, setUserOpen] = useState(false); // menu tài khoản
   const menuRef = useRef<HTMLDivElement>(null);
+  const userRef = useRef<HTMLDivElement>(null);
+  const initial = user ? user.name.trim().charAt(0).toUpperCase() : "";
 
   // Lấy chuyên khoa thật từ API cho menu
   useEffect(() => {
@@ -125,17 +128,21 @@ export default function PublicLayout() {
   }, [location.state, location.pathname, navigate]);
 
   // Esc đóng menu và hộp thoại; bấm ra ngoài menu chuyên khoa thì đóng menu
+    // Esc đóng menu và hộp thoại; bấm ra ngoài thì đóng menu tương ứng
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
         setNavOpen(false);
         setPromptOpen(false);
+        setUserOpen(false);
       }
     };
     const onDown = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node))
         setMenuOpen(false);
+      if (userRef.current && !userRef.current.contains(e.target as Node))
+        setUserOpen(false);
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("mousedown", onDown);
@@ -189,26 +196,62 @@ export default function PublicLayout() {
             </button>
 
             <div className="pl-header-actions">
-              {user ? (
-                <>
-                  <Link
-                    to={`${homeByRole(user.role)}/ho-so`}
-                    className="pl-link pl-user"
-                  >
-                    <span className="pl-avatar" aria-hidden="true">
-                      {user.name.trim().charAt(0).toUpperCase()}
-                    </span>
-                    <span className="pl-user-name">{user.name}</span>
-                  </Link>
+                            {user ? (
+                <div className="pl-usermenu" ref={userRef}>
                   <button
                     type="button"
-                    className="pl-btn-ghost"
-                    onClick={onLogout}
+                    className="pl-user-btn"
+                    aria-haspopup="menu"
+                    aria-expanded={userOpen}
+                    onClick={() => setUserOpen((v) => !v)}
                   >
-                    Đăng xuất
+                    <span className="pl-avatar" aria-hidden="true">
+                      {initial}
+                    </span>
+                    <span className="pl-user-name">{user.name}</span>
+                    <span className="pl-user-caret" aria-hidden="true">▾</span>
                   </button>
-                </>
-              ) : (
+                  {userOpen && (
+                    <div className="pl-user-menu" role="menu">
+                      <div className="pl-user-head">
+                        <span className="pl-avatar lg" aria-hidden="true">
+                          {initial}
+                        </span>
+                        <div>
+                          <b>{user.name}</b>
+                          <small>{user.email}</small>
+                        </div>
+                      </div>
+                      <Link
+                        role="menuitem"
+                        to={`${homeByRole(user.role)}/ho-so`}
+                        onClick={() => setUserOpen(false)}
+                      >
+                        Hồ sơ của tôi
+                      </Link>
+                      <Link
+                        role="menuitem"
+                        to={homeByRole(user.role)}
+                        onClick={() => setUserOpen(false)}
+                      >
+                        Khu vực của tôi
+                      </Link>
+                      <div className="pl-user-sep" />
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="pl-user-logout"
+                        onClick={() => {
+                          setUserOpen(false);
+                          onLogout();
+                        }}
+                      >
+                        Đăng xuất
+                      </button>
+                    </div>
+                  )}
+                </div>
+                ) : (
                 <>
                   <Link to="/dang-nhap" className="pl-link">
                     Đăng nhập
