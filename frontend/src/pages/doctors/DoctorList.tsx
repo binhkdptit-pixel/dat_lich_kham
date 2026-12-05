@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useDoctorStore } from "../../stores/doctorStore";
 import { useSpecialtyStore } from "../../stores/specialtyStore";
 import { EmptyState, LoadingState, Pagination, useToast, usePagination } from "../../components/shared";
@@ -15,9 +15,16 @@ export default function DoctorList() {
   const fetchDoctors = useDoctorStore((s) => s.fetchAll);
   const specialties = useSpecialtyStore((s) => s.items);
   const fetchSpecialties = useSpecialtyStore((s) => s.fetchAll);
+  
+  const [searchParams] = useSearchParams();
+  const [specialtyId, setSpecialtyId] = useState(searchParams.get("specialty") ?? "");
+  const keyword = (searchParams.get("q") ?? "").trim().toLowerCase();
 
-  const [specialtyId, setSpecialtyId] = useState("");
-  const { pageItems, page, totalPages, setPage } = usePagination(doctors, PAGE_SIZE);
+  // Lọc theo tên bác sĩ khi có từ khoá từ thanh tìm kiếm trang chủ
+  const shown = keyword
+    ? doctors.filter((d) => (d.user?.name ?? "").toLowerCase().includes(keyword))
+    : doctors;
+  const { pageItems, page, totalPages, setPage } = usePagination(shown, PAGE_SIZE);
 
   useEffect(() => {
     fetchSpecialties().catch((err) => toast.error(getErrorMessage(err)));
@@ -52,7 +59,7 @@ export default function DoctorList() {
 
       {loading ? (
         <LoadingState />
-      ) : doctors.length === 0 ? (
+      ) : shown.length === 0 ? (
         <EmptyState message="Chưa có bác sĩ nào" />
       ) : (
         <>

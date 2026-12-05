@@ -57,8 +57,21 @@ export const getDoctorSlots = async (req: Request, res: Response) => {
 };
 
 // POST /api/doctors (admin): tạo tài khoản User (role doctor) rồi tạo hồ sơ Doctor
+
+// Chỉ nhận liên kết http(s) công khai, tối đa 300 ký tự. Chuỗi rỗng nghĩa là không có ảnh. Sai thì trả null
+const parseAvatar = (value: unknown): string | null => {
+  const url = String(value ?? "").trim();
+  if (!url) return "";
+  return /^https?:\/\/\S+$/i.test(url) && url.length <= 300 ? url : null;
+};
+
 export const createDoctor = async (req: Request, res: Response, next: NextFunction) => {
-  const { name, email, password, phone, specialty, experience, description } = req.body;
+  const { name, email, password, phone, specialty, experience, description, avatarUrl } = req.body;
+  const avatar = parseAvatar(avatarUrl);
+  if (avatar === null) {
+    res.status(400).json({ message: "Liên kết ảnh không hợp lệ (cần bắt đầu bằng http:// hoặc https://)" });
+    return;
+  }
   let createdUserId: Types.ObjectId | undefined;
 
   try {
@@ -79,7 +92,7 @@ export const createDoctor = async (req: Request, res: Response, next: NextFuncti
     const user = await User.create({ name, email, password, phone, role: "doctor" });
     createdUserId = user._id;
 
-    const doctor = await Doctor.create({ user: user._id, specialty, experience, description });
+    const doctor = await Doctor.create({ user: user._id, specialty, experience, description, avatarUrl: avatar });
     const populated = await doctor.populate(publicPopulate);
     res.status(201).json(populated);
   } catch (err) {
@@ -101,7 +114,12 @@ export const createDoctor = async (req: Request, res: Response, next: NextFuncti
 // PUT /api/doctors/:id (admin): name và phone nằm ở User, còn lại nằm ở Doctor
 export const updateDoctor = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const { name, phone, specialty, experience, description } = req.body;
+    const { name, phone, specialty, experience, description, avatarUrl } = req.body;
+    const avatar = avatarUrl === undefined ? undefined : parseAvatar(avatarUrl);
+    if (avatar === null) {
+      res.status(400).json({ message: "Liên kết ảnh không hợp lệ (cần bắt đầu bằng http:// hoặc https://)" });
+      return;
+    }
 
     const current = await Doctor.findById(req.params.id).select("user").lean();
     if (!current) {
@@ -120,7 +138,7 @@ export const updateDoctor = async (req: Request, res: Response, next: NextFuncti
 
     const doctor = await Doctor.findByIdAndUpdate(
       req.params.id,
-      { specialty, experience, description },
+      { specialty, experience, description, avatarUrl: avatar },
       { new: true, runValidators: true }
     )
       .populate(publicPopulate)
