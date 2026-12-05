@@ -7,6 +7,7 @@ import { useSpecialtyStore } from "../../stores/specialtyStore";
 import type { Doctor } from "../../types";
 import { getErrorMessage } from "../../utils/error";
 import "../doctors/doctors.css";
+import "./doctor-photo.css";
 
 const PAGE_SIZE = 10;
 
@@ -51,6 +52,7 @@ export default function DoctorManagement() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Doctor | null>(null); // null nghĩa là đang thêm mới
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<Doctor | null>(null);
   const [busy, setBusy] = useState(false);
@@ -64,12 +66,14 @@ export default function DoctorManagement() {
   }, [fetchDoctors, toast]);
 
   const openCreate = () => {
+    setAvatarUrl("");
     setEditing(null);
     setForm({ ...EMPTY_FORM, specialty: specialties[0]?._id ?? "" });
     setShowForm(true);
   };
 
   const openEdit = (d: Doctor) => {
+    setAvatarUrl(d.avatarUrl ?? "");
     setEditing(d);
     setForm({
       name: d.user?.name ?? "",
@@ -114,6 +118,7 @@ export default function DoctorManagement() {
       specialty: form.specialty,
       experience: Number(form.experience) || 0,
       description: form.description.trim(),
+      avatarUrl: avatarUrl.trim(),
     };
 
     setSaving(true);
@@ -155,7 +160,20 @@ export default function DoctorManagement() {
   };
 
   const columns: Column<Doctor>[] = [
-    { key: "name", header: "Họ tên", render: (d) => d.user?.name ?? "—" },
+    {
+      key: "name",
+      header: "Họ tên",
+      render: (d) => (
+        <span className="dm-name-cell">
+          {d.avatarUrl ? (
+            <img src={d.avatarUrl} alt="" />
+          ) : (
+            <span className="dm-thumb" aria-hidden="true">{(d.user?.name ?? "B").charAt(0).toUpperCase()}</span>
+          )}
+          {d.user?.name ?? "—"}
+        </span>
+      ),
+    },
     { key: "specialty", header: "Chuyên khoa", render: (d) => d.specialty?.name ?? "—" },
     { key: "experience", header: "Kinh nghiệm", width: "120px", render: (d) => `${d.experience} năm` },
     {
@@ -194,19 +212,24 @@ export default function DoctorManagement() {
             <p className="dm-hint dm-full">Chưa có chuyên khoa nào. Hãy thêm chuyên khoa trước khi thêm bác sĩ.</p>
           )}
 
-          <Field label="Họ tên *">
-            <input value={form.name} onChange={update("name")} />
+          <Field label="Ảnh bác sĩ (dán liên kết ảnh, tuỳ chọn)" full>
+            <div className="dm-photo-row">
+              <div className="dm-photo-preview">
+                {avatarUrl.trim() ? (
+                  <img src={avatarUrl.trim()} alt="Xem trước ảnh bác sĩ" />
+                ) : (
+                  <span>{(form.name.trim().charAt(0) || "B").toUpperCase()}</span>
+                )}
+              </div>
+              <div className="dm-photo-input">
+                <input value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)} placeholder="https://..." />
+                <small className="dm-hint">Liên kết công khai kết thúc bằng .jpg, .png hoặc .webp. Ảnh vuông hoặc dọc tỉ lệ 3:4 hiển thị đẹp nhất.</small>
+              </div>
+            </div>
           </Field>
 
-          <Field label="Chuyên khoa *">
-            <select value={form.specialty} onChange={update("specialty")}>
-              <option value="">-- Chọn chuyên khoa --</option>
-              {specialties.map((s) => (
-                <option key={s._id} value={s._id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+          <Field label="Họ tên *">
+              <input value={form.name} onChange={update("name")} />
           </Field>
 
           {!editing && (

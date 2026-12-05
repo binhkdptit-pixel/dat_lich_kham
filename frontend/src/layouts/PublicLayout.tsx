@@ -253,7 +253,7 @@ export default function PublicLayout() {
                 </div>
                 ) : (
                 <>
-                  <Link to="/dang-nhap" className="pl-link">
+                  <Link to="/dang-nhap" className="pl-btn-ghost">
                     Đăng nhập
                   </Link>
                   <Link to="/dang-ky" className="pl-btn-ghost">

@@ -1,3 +1,4 @@
+import HeroSearch from "../components/HeroSearch";
 import {
   useEffect,
   useRef,
@@ -511,6 +512,7 @@ export default function Home() {
                 Xem đội ngũ bác sĩ
               </Link>
             </div>
+            <HeroSearch />
             <a
               className="hm-hotline"
               href={`tel:${HOTLINE.replace(/\s/g, "")}`}
