@@ -1,0 +1,77 @@
+.tt-root { padding-bottom: 8px; }
+.tt-container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+.tt-hero { background: linear-gradient(120deg, #0c2a5c, #143a78); color: #fff; padding: 48px 0 56px; }
+.tt-crumb { font-size: 13px; color: #aebbd3; margin: 0 0 14px; }
+.tt-crumb a { color: #aebbd3; text-decoration: none; }
+.tt-hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: 36px; margin: 0 0 12px; color: #fff; }
+.tt-lead { color: #cfd9ea; font-size: 16px; line-height: 1.7; max-width: 640px; margin: 0; }
+
+.tt-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 28px 0 22px; }
+.tt-chips button {
+  padding: 8px 15px; border-radius: 999px; border: 1.5px solid #e3e8ef; background: #fff;
+  color: #1b2a3a; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.tt-chips button:hover { border-color: #b8c7dc; }
+.tt-chips button.on { background: #0c2a5c; border-color: #0c2a5c; color: #fff; }
+
+.tt-feat {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); background: #fff;
+  border: 1px solid #e3e8ef; border-radius: 18px; overflow: hidden; margin-bottom: 24px;
+}
+.tt-feat > * { min-width: 0; }
+.tt-photo { position: relative; margin: 0; min-height: 260px; background: linear-gradient(135deg, #dfe9f7, #b9cde9); }
+.tt-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tt-photo figcaption {
+  position: absolute; left: 12px; bottom: 12px; background: rgba(255, 255, 255, 0.9);
+  font-size: 12px; font-weight: 600; color: #0c2a5c; padding: 5px 9px; border-radius: 8px;
+}
+.tt-feat-body { padding: 28px 30px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.tt-feat-body h2 { margin: 0; font-family: Georgia, serif; color: #0c2a5c; font-size: 25px; line-height: 1.3; }
+.tt-feat-body p { margin: 0; color: #5d6b7c; font-size: 14.5px; line-height: 1.7; }
+.tt-tag { align-self: flex-start; background: #fff3e6; color: #d96d12; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.tt-meta { font-size: 12.5px; color: #5d6b7c; line-height: 1.5; }
+.tt-warn { color: #7a4a12 !important; background: #fff8ef; border-radius: 8px; padding: 6px 10px; font-size: 12.5px !important; }
+
+.tt-btn {
+  display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #0c2a5c;
+  border: 1.5px solid #0c2a5c; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 999px; text-decoration: none;
+}
+.tt-btn:hover { background: #0c2a5c; color: #fff; }
+.tt-link { color: #0c2a5c; font-weight: 700; font-size: 13px; text-decoration: none; }
+.tt-link:hover { text-decoration: underline; }
+
+.tt-cols { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 22px; align-items: start; padding-bottom: 56px; }
+.tt-cols > * { min-width: 0; }
+.tt-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.tt-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.tt-card .tt-photo { min-height: 140px; border-radius: 0; }
+.tt-card-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 7px; }
+.tt-card-body h3 { margin: 0; font-size: 15.5px; color: #0c2a5c; line-height: 1.35; }
+.tt-card-body p { margin: 0; font-size: 13px; color: #5d6b7c; line-height: 1.55; }
+.tt-empty { color: #5d6b7c; text-align: center; padding: 30px 0; }
+
+.tt-side { display: flex; flex-direction: column; gap: 14px; }
+.tt-box { background: #fff; border: 1px solid #e3e8ef; border-radius: 14px; padding: 16px 18px; }
+.tt-box h4 { margin: 0 0 10px; font-size: 14px; color: #0c2a5c; }
+.tt-box ul { margin: 0; padding-left: 18px; }
+.tt-box li { font-size: 13.5px; color: #1b2a3a; margin-bottom: 8px; line-height: 1.5; }
+.tt-note {
+  background: #fff8ef; border: 1px solid #ffe2bf; border-radius: 14px; padding: 14px 16px;
+  font-size: 12.5px; color: #7a4a12; line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .tt-feat { grid-template-columns: minmax(0, 1fr); }
+  .tt-photo { min-height: 220px; }
+  .tt-cols { grid-template-columns: minmax(0, 1fr); }
+  .tt-hero h1 { font-size: 30px; }
+}
+@media (max-width: 600px) {
+  .tt-grid { grid-template-columns: minmax(0, 1fr); }
+  .tt-hero { padding: 36px 0 44px; }
+  .tt-hero h1 { font-size: 26px; }
+  .tt-feat-body { padding: 22px 20px; }
+  .tt-feat-body h2 { font-size: 21px; }
+  .tt-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 22px 0 18px; padding-bottom: 4px; }
+  .tt-chips button { flex: none; }
+}
