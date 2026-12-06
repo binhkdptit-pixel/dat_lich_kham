@@ -1,0 +1,72 @@
+.hq-root { padding-bottom: 8px; }
+.hq-container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+.hq-hero { background: linear-gradient(120deg, #0c2a5c, #143a78); color: #fff; padding: 48px 0 56px; }
+.hq-crumb { font-size: 13px; color: #aebbd3; margin: 0 0 14px; }
+.hq-crumb a { color: #aebbd3; text-decoration: none; }
+.hq-hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: 36px; margin: 0 0 12px; color: #fff; }
+.hq-lead { color: #cfd9ea; font-size: 16px; line-height: 1.7; max-width: 640px; margin: 0; }
+
+.hq-warn {
+  background: #fff8ef; border: 1px solid #ffe2bf; border-radius: 14px; padding: 14px 18px;
+  font-size: 13.5px; color: #7a4a12; line-height: 1.6; margin: 26px 0 0;
+}
+.hq-cols { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; padding: 26px 0 56px; }
+.hq-cols > * { min-width: 0; }
+
+.hq-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.hq-chips button {
+  padding: 8px 15px; border-radius: 999px; border: 1.5px solid #e3e8ef; background: #fff;
+  color: #1b2a3a; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.hq-chips button.on { background: #0c2a5c; border-color: #0c2a5c; color: #fff; }
+.hq-sample { font-size: 12.5px; color: #5d6b7c; font-style: italic; margin: 0 0 12px; }
+
+.hq-item { background: #fff; border: 1px solid #e3e8ef; border-radius: 14px; padding: 18px 20px; margin-bottom: 12px; }
+.hq-item h3 { margin: 8px 0 8px; font-size: 16px; color: #0c2a5c; line-height: 1.35; }
+.hq-tag { display: inline-block; background: #fff3e6; color: #d96d12; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.hq-doc { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: #5d6b7c; }
+.hq-av {
+  width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: linear-gradient(135deg, #143a78, #3d6bb8); color: #fff; font-size: 11px; font-weight: 700;
+}
+.hq-ans { background: #f6f9fd; border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+.hq-ans p { margin: 0; font-size: 13.5px; color: #1b2a3a; line-height: 1.6; }
+.hq-empty {
+  background: #fff; border: 1px dashed #c9d6e8; border-radius: 12px; padding: 22px; font-size: 14px;
+  color: #5d6b7c; text-align: center; line-height: 1.6;
+}
+
+.hq-card { background: #fff; border: 1px solid #e3e8ef; border-radius: 16px; padding: 22px; position: sticky; top: 130px; }
+.hq-card h3 { margin: 0 0 14px; font-family: Georgia, serif; color: #0c2a5c; font-size: 19px; }
+.hq-card label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin: 0 0 6px; }
+.hq-card input, .hq-card select, .hq-card textarea {
+  width: 100%; border: 1.5px solid #dfe5ee; border-radius: 10px; padding: 10px 12px; font: inherit;
+  font-size: 14px; color: #1b2a3a; background: #fff; margin-bottom: 12px;
+}
+.hq-card input:focus, .hq-card select:focus, .hq-card textarea:focus {
+  outline: none; border-color: #0f9d58; box-shadow: 0 0 0 3px rgba(15, 157, 88, 0.14);
+}
+.hq-card textarea { min-height: 110px; resize: vertical; }
+.hq-hint { font-size: 12px; color: #5d6b7c; margin: -6px 0 12px; line-height: 1.5; }
+.hq-check { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 400 !important; color: #5d6b7c !important; font-size: 12.5px !important; line-height: 1.5; margin-bottom: 14px !important; }
+.hq-check input { width: auto !important; margin: 3px 0 0 !important; flex: none; }
+.hq-btn {
+  width: 100%; background: #f58220; color: #fff; border: 0; border-radius: 999px; padding: 12px;
+  font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+}
+.hq-btn:hover { background: #d96d12; }
+.hq-err { background: #fdecec; color: #b42318; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin: 0 0 12px; }
+.hq-ok { background: #e6f5ec; color: #137333; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin: 0 0 12px; line-height: 1.55; }
+
+@media (max-width: 900px) {
+  .hq-cols { grid-template-columns: minmax(0, 1fr); }
+  .hq-card { position: static; }
+  .hq-hero h1 { font-size: 30px; }
+}
+@media (max-width: 600px) {
+  .hq-hero { padding: 36px 0 44px; }
+  .hq-hero h1 { font-size: 26px; }
+  .hq-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .hq-chips button { flex: none; }
+  .hq-card { padding: 18px; }
+}
