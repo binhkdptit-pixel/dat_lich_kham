@@ -1,3 +1,4 @@
+import TinTucPage from "./TinTucPage";
 import HoTroPage from "./HoTroPage";
 import CamNangPage from "./CamNangPage";
 import DichVuPage from "./DichVuPage";
@@ -31,7 +32,7 @@ export function HoTro() {
   return <HoTroPage />;
 }
 export function TinTuc() {
-  return <InfoPage title="Tin tức" intro="Tin tức và thông báo từ phòng khám." />;
+  return <TinTucPage />;
 }
 export function LienHe() {
   return <InfoPage title="Liên hệ" intro="Thông tin liên hệ và địa chỉ phòng khám." />;
