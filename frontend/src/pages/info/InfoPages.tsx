@@ -1,3 +1,4 @@
+import HoiDapPage from "./HoiDapPage";
 import HoTroPage from "./HoTroPage";
 import CamNangPage from "./CamNangPage";
 import DichVuPage from "./DichVuPage";
@@ -25,7 +26,7 @@ export function SongKhoe() {
   return <CamNangPage />;
 }
 export function HoiDap() {
-  return <InfoPage title="Hỏi đáp chuyên gia" intro="Gửi câu hỏi và nhận tư vấn từ bác sĩ." />;
+  return <HoiDapPage />;
 }
 export function HoTro() {
   return <HoTroPage />;
