@@ -1,3 +1,4 @@
+import CamNangPage from "./CamNangPage";
 import DichVuPage from "./DichVuPage";
 import GioiThieuPage from "./GioiThieuPage";
 // Các trang thông tin của phòng khám. Nội dung sẽ được bổ sung sau, cấu trúc đã sẵn.
@@ -20,7 +21,7 @@ export function DichVu() {
   return <DichVuPage />;
 }
 export function SongKhoe() {
-  return <InfoPage title="Sống khoẻ" intro="Kiến thức chăm sóc sức khoẻ hằng ngày." />;
+  return <CamNangPage />;
 }
 export function HoiDap() {
   return <InfoPage title="Hỏi đáp chuyên gia" intro="Gửi câu hỏi và nhận tư vấn từ bác sĩ." />;
