@@ -172,7 +172,7 @@ export default function CamNangPage() {
 
       <div className="cn-container">
         <article className="cn-feat">
-          <Photo src={FEATURED.image} label={`Ảnh: ${FEATURED.title}`} />
+          <Photo src={FEATURED.image} label={`Ảnh minh họa: ${FEATURED.title}`} />
           <div className="cn-feat-body">
             <span className="cn-tag">Nổi bật · {FEATURED.category}</span>
             <h2>{FEATURED.title}</h2>
@@ -217,7 +217,7 @@ export default function CamNangPage() {
                   const open = openId === a.id;
                   return (
                     <article className="cn-art" id={`art-${a.id}`} key={a.id}>
-                      <Photo src={a.image} label={`Ảnh: ${a.title}`} />
+                      <Photo src={a.image} label={`Ảnh minh họa: ${a.title}`} />
                       <div className="cn-art-body">
                         <span className="cn-tag">{a.category}</span>
                         <h3>{a.title}</h3>

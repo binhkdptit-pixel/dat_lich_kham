@@ -59,6 +59,22 @@ function Photo({ src, label, className = "" }: { src: string; label: string; cla
   );
 }
 
+function DoctorAvatar({ name, src }: { name: string; src?: string }) {
+  const [failed, setFailed] = useState(false);
+  if (src && !failed) {
+    return (
+      <img
+        className="gt-avatar gt-avatar-img"
+        src={src}
+        alt={`Ảnh bác sĩ ${name}`}
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return <span className="gt-avatar" aria-hidden="true">{initialsOf(name) || "BS"}</span>;
+}
+
 export default function GioiThieuPage() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [specialties, setSpecialties] = useState<Specialty[]>([]);
@@ -115,7 +131,11 @@ export default function GioiThieuPage() {
               chú trọng tư vấn phòng bệnh và theo dõi sau khám.
             </p>
           </div>
-          <Photo src="/images/gioi-thieu/cau-chuyen.jpg" label="Ảnh: sảnh tiếp đón" className="gt-photo-tall" />
+          <Photo
+            src="/images/gioi-thieu/cau-chuyen.jpg"
+            label="Ảnh minh họa: đội ngũ y tế phối hợp"
+            className="gt-photo-tall"
+          />
         </section>
 
         <section className="gt-values">
@@ -160,7 +180,7 @@ export default function GioiThieuPage() {
               <Photo
                 key={f}
                 src={`/images/gioi-thieu/co-so-${i + 1}.jpg`}
-                label={`Ảnh: ${f}`}
+                label={`Ảnh minh họa: ${f}`}
                 className={i === 0 ? "gt-photo-wide" : ""}
               />
             ))}
@@ -177,7 +197,7 @@ export default function GioiThieuPage() {
             <div className="gt-team">
               {doctors.slice(0, 3).map((d) => (
                 <Link to={`/bac-si/${d._id}`} className="gt-doc" key={d._id}>
-                  <span className="gt-avatar">{initialsOf(d.user?.name ?? "") || "BS"}</span>
+                  <DoctorAvatar name={d.user?.name ?? "Bác sĩ"} src={d.avatarUrl} />
                   <b>{d.user?.name}</b>
                   <small>
                     {d.specialty?.name} · {d.experience} năm kinh nghiệm

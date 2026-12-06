@@ -135,7 +135,7 @@ export default function DichVuPage() {
               const open = openId === s.id;
               return (
                 <article className="dv-card" key={s.id}>
-                  <Photo src={s.image} label={`Ảnh: ${s.title}`} />
+                  <Photo src={s.image} label={`Ảnh minh họa: ${s.title}`} />
                   <div className="dv-body">
                     <span className="dv-tag">{s.group}</span>
                     <h3>{s.title}</h3>
