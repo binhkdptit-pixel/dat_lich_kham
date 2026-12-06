@@ -1,3 +1,4 @@
+import LienHePage from "./LienHePage";
 import HoiDapPage from "./HoiDapPage";
 import TinTucPage from "./TinTucPage";
 import HoTroPage from "./HoTroPage";
@@ -36,5 +37,5 @@ export function TinTuc() {
   return <TinTucPage />;
 }
 export function LienHe() {
-  return <InfoPage title="Liên hệ" intro="Thông tin liên hệ và địa chỉ phòng khám." />;
+  return <LienHePage />;
 }
