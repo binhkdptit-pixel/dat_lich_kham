@@ -1,0 +1,38 @@
+import HoTroPage from "./HoTroPage";
+import CamNangPage from "./CamNangPage";
+import DichVuPage from "./DichVuPage";
+import GioiThieuPage from "./GioiThieuPage";
+// Các trang thông tin của phòng khám. Nội dung sẽ được bổ sung sau, cấu trúc đã sẵn.
+function InfoPage({ title, intro }: { title: string; intro: string }) {
+  return (
+    <section className="info-page">
+      <div className="pl-container">
+        <h1 className="info-title">{title}</h1>
+        <p className="info-intro">{intro}</p>
+        <div className="info-placeholder">Nội dung đang được cập nhật.</div>
+      </div>
+    </section>
+  );
+}
+
+export function GioiThieu() {
+  return <GioiThieuPage />;
+}
+export function DichVu() {
+  return <DichVuPage />;
+}
+export function SongKhoe() {
+  return <CamNangPage />;
+}
+export function HoiDap() {
+  return <InfoPage title="Hỏi đáp chuyên gia" intro="Gửi câu hỏi và nhận tư vấn từ bác sĩ." />;
+}
+export function HoTro() {
+  return <HoTroPage />;
+}
+export function TinTuc() {
+  return <InfoPage title="Tin tức" intro="Tin tức và thông báo từ phòng khám." />;
+}
+export function LienHe() {
+  return <InfoPage title="Liên hệ" intro="Thông tin liên hệ và địa chỉ phòng khám." />;
+}

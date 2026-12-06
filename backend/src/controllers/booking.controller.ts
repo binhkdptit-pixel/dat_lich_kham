@@ -22,6 +22,15 @@ const DOCTOR_POPULATE = {
   ],
 };
 
+// Lý do khám là thông tin tùy chọn; nếu có nhập thì giới hạn 500 ký tự.
+function appointmentReason(value: unknown): string {
+  if (value === undefined || value === null) return "";
+  if (typeof value !== "string") throw new HttpError(400, "Lý do khám phải là chuỗi");
+  const reason = value.trim();
+  if (reason.length > 500) throw new HttpError(400, "Lý do khám không quá 500 ký tự");
+  return reason;
+}
+
 // isOwner(appointment, req) --> kiểm tra lịch này có phải của người đang đăng nhập không (patient lưu id người đặt)
 const isOwner = (appointment: { patient: unknown }, req: Request) =>
   String(appointment.patient) === String(req.user!._id);
@@ -124,7 +133,7 @@ export async function createMyAppointment(req: Request, res: Response) {
   const date = parseDate(req.body.date);
   minutes(req.body.timeSlot);
   const timeSlot = req.body.timeSlot as string;
-  const reason = requiredText(req.body.reason, "Lý do khám", 500);
+  const reason = appointmentReason(req.body.reason);
   const phone = requiredText(
     req.body.phone ?? req.user!.phone,
     "Số điện thoại",
@@ -169,8 +178,7 @@ export async function updateMyAppointment(req: Request, res: Response) {
   }
   const newDate = date === undefined ? undefined : parseDate(date);
   if (timeSlot !== undefined) minutes(timeSlot);
-  const newReason =
-    reason === undefined ? undefined : requiredText(reason, "Lý do khám", 500);
+  const newReason = reason === undefined ? undefined : appointmentReason(reason);
 
   const found = await Appointment.findById(req.params.id);
   if (!found) throw new HttpError(404, "Không tìm thấy lịch hẹn");

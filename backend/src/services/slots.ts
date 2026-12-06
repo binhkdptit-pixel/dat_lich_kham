@@ -42,6 +42,8 @@ export async function getAvailableSlots(doctor: string, date: Date) {
   //Kết quả giữ slot không bận và có appointmentTime lớn hơn hiện tại; trả cả source để biết dùng ca thật hay mặc định.
   return {
     source: working.source,
+    // Frontend dùng workingSlots để hiện cả giờ đã có người đặt ở trạng thái không chọn được.
+    workingSlots: working.slots,
     slots: working.slots.filter(time => !busy.has(time) && appointmentTime(date, time) > Date.now()),
   };
 }

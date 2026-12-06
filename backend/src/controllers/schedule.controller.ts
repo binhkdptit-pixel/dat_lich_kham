@@ -57,6 +57,12 @@ export async function getSchedules(req: Request, res: Response) {
   if (req.query.date !== undefined){
     filter.date = parseDate(req.query.date)
   };
+
+  // Bác sĩ luôn bị giới hạn vào hồ sơ gắn với tài khoản đang đăng nhập.
+  if (req.user!.role === "doctor") filter.doctor = await doctorIdForRequest(req);
+  // Ngày trong query được kiểm tra định dạng trước khi dùng làm bộ lọc.
+  if (req.query.date !== undefined) filter.date = parseDate(req.query.date);
+  // populate lấy tên bác sĩ/chuyên khoa; sort xếp ca theo ngày rồi giờ bắt đầu.
   res.json(await Schedule.find(filter).populate({ path: "doctor", select: "user specialty", populate: [{ path: "user", select: "name" }, { path: "specialty", select: "name" }] }).sort({ date: 1, startTime: 1 }));
 }
 

@@ -36,3 +36,12 @@
 }
 .dm-link-btn:hover { text-decoration: underline; }
 .dm-danger-text { color: #dc2626; }
+
+.doctor-card-photo {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}

@@ -1,6 +1,7 @@
 import { body } from "express-validator";
+import { normalizePhone, PHONE_REGEX, PHONE_MESSAGE } from "./phone";
 
-// Đăng ký
+// Đăng ký: số điện thoại bắt buộc và đúng định dạng
 export const registerRules = [
   body("name")
     .trim()
@@ -12,12 +13,12 @@ export const registerRules = [
   body("password")
     .isLength({ min: 6 }).withMessage("Mật khẩu tối thiểu 6 ký tự"),
   body("phone")
-    .optional()
-    .isString().withMessage("Số điện thoại phải là chuỗi")
-    .isLength({ max: 15 }).withMessage("Số điện thoại tối đa 15 ký tự"),
+    .customSanitizer(normalizePhone)
+    .notEmpty().withMessage("Số điện thoại là bắt buộc").bail()
+    .matches(PHONE_REGEX).withMessage(PHONE_MESSAGE),
 ];
 
-// Đăng nhập
+// Đăng nhập: email và mật khẩu
 export const loginRules = [
   body("email")
     .trim()
@@ -26,7 +27,7 @@ export const loginRules = [
     .notEmpty().withMessage("Vui lòng nhập mật khẩu"),
 ];
 
-// Cập nhật hồ sơ (không bắt buộc)
+// Cập nhật hồ sơ: các trường không bắt buộc, nhưng nếu gửi số điện thoại thì phải đúng định dạng
 export const updateMeRules = [
   body("name")
     .optional()
@@ -38,13 +39,13 @@ export const updateMeRules = [
     .isEmail().withMessage("Email không hợp lệ"),
   body("phone")
     .optional()
-    .isString().withMessage("Số điện thoại phải là chuỗi")
-    .isLength({ max: 15 }).withMessage("Số điện thoại tối đa 15 ký tự"),
+    .customSanitizer(normalizePhone)
+    .matches(PHONE_REGEX).withMessage(PHONE_MESSAGE),
   body("password")
     .optional()
     .isLength({ min: 6 }).withMessage("Mật khẩu mới tối thiểu 6 ký tự"),
 
-  // Đổi mật khẩu thì bắt buộc nhập mật khẩu hiện tại dể đổi lại
+  // Đổi mật khẩu thì bắt buộc nhập mật khẩu hiện tại để xác nhận
   body("currentPassword")
     .if(body("password").exists())
     .notEmpty().withMessage("Cần nhập mật khẩu hiện tại để đổi mật khẩu"),

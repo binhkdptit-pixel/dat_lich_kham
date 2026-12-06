@@ -16,6 +16,7 @@ export const STATUS_LABEL: Record<AppointmentStatus, string> = {
 export interface Specialty {
   _id: string;
   name: string;
+  description?: string;
 }
 
 // Dạng bác sĩ đã chuẩn hoá. Backend hiện trả { name, specialty: "chuỗi" },
@@ -24,6 +25,8 @@ export interface DoctorLite {
   name: string;
   specialty: string; // tên chuyên khoa
   specialtyId: string;
+  experience?: number;
+  description?: string;
 }
 
 export function toDoctorLite(d: any): DoctorLite {
@@ -33,6 +36,8 @@ export function toDoctorLite(d: any): DoctorLite {
     name: d?.user?.name ?? d?.name ?? "(chưa rõ tên)", // ưu tiên user.name, không có thì dùng name, không có nữa thì hiện "(chưa rõ tên)".
     specialty: typeof sp === "object" && sp ? (sp.name ?? "") : (sp ?? ""),
     specialtyId: typeof sp === "object" && sp ? (sp._id ?? "") : (sp ?? ""), // dấu ?. và ?? giúp hàm không bị crash khi thiếu dữ liệu.
+    experience: typeof d?.experience === "number" ? d.experience : undefined,
+    description: typeof d?.description === "string" ? d.description : undefined,
   };
 }
 // kiểm tra bác sĩ có thuộc chuyên khoa không, so khớp theo _id hoặc theo tên

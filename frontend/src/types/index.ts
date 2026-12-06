@@ -10,6 +10,7 @@ export interface Doctor {
   user: { _id?: string; name: string; phone?: string; email?: string };
   specialty: { _id: string; name: string };
   experience: number;
+  avatarUrl?: string;
   description?: string;
 }
 
