@@ -11,6 +11,7 @@ import { useAuth } from "../context/AuthContext";
 import type { Specialty } from "../types";
 import { homeByRole } from "../utils/role";
 import ZaloChat from "./ZaloChat";
+import SpecialtyMega from "./SpecialtyMega";
 import "./public-layout.css";
 
 // Đổi các thông tin dưới đây thành của phòng khám của bạn
@@ -53,8 +54,12 @@ function SimpleDropdown({
   return (
     <div
       className="pl-dd-simple"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setOpen(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setOpen(false);
+      }}
     >
       <button
         type="button"
@@ -84,7 +89,6 @@ export default function PublicLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [specialties, setSpecialties] = useState<Specialty[]>([]);
-  const [active, setActive] = useState<Specialty | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false); // menu trên điện thoại
@@ -100,7 +104,6 @@ export default function PublicLayout() {
       .get<Specialty[]>("/specialties")
       .then((r) => {
         setSpecialties(r.data);
-        setActive(r.data[0] ?? null);
       })
       .catch(() => {});
   }, []);
@@ -278,8 +281,12 @@ export default function PublicLayout() {
             <div
               className="pl-dropdown"
               ref={menuRef}
-              onMouseEnter={() => setMenuOpen(true)}
-              onMouseLeave={() => setMenuOpen(false)}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") setMenuOpen(true);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") setMenuOpen(false);
+              }}
             >
               <button
                 type="button"
@@ -290,43 +297,15 @@ export default function PublicLayout() {
                 Chuyên khoa <span aria-hidden="true">▾</span>
               </button>
 
+              
               {menuOpen && (
-                <div className="pl-mega">
-                  <ul className="pl-mega-list">
-                    {specialties.map((s) => (
-                      <li key={s._id}>
-                        <button
-                          type="button"
-                          className={s._id === active?._id ? "on" : ""}
-                          onMouseEnter={() => setActive(s)}
-                          onFocus={() => setActive(s)}
-                          onClick={() => {
-                            setMenuOpen(false);
-                            navigate("/bac-si");
-                          }}
-                        >
-                          {s.name}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  {active && (
-                    <div className="pl-mega-detail">
-                      <h4>{active.name}</h4>
-                      <p>
-                        {active.description ||
-                          "Thông tin chuyên khoa đang được cập nhật."}
-                      </p>
-                      <Link
-                        to="/bac-si"
-                        className="pl-btn-primary"
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        Xem bác sĩ
-                      </Link>
-                    </div>
-                  )}
-                </div>
+                <SpecialtyMega
+                  specialties={specialties}
+                  onNavigate={() => {
+                    setMenuOpen(false);
+                    setNavOpen(false);
+                  }}
+                />
               )}
             </div>
 
