@@ -11,11 +11,12 @@ import { useAuth } from "../context/AuthContext";
 import type { Specialty } from "../types";
 import { homeByRole } from "../utils/role";
 import ZaloChat from "./ZaloChat";
+import BrandLogo from "../components/BrandLogo";
 import SpecialtyMega from "./SpecialtyMega";
 import "./public-layout.css";
 
 // Đổi các thông tin dưới đây thành của phòng khám của bạn
-const BRAND_NAME = "Phòng khám Đa khoa";
+const BRAND_NAME = "Bệnh viện Quốc tế DAB";
 const BRAND_SUB = "Chăm sóc sức khoẻ tận tâm";
 const HOTLINE = "0900 000 000";
 const EMAIL = "lienhe@example.com";
@@ -177,9 +178,7 @@ export default function PublicLayout() {
         <header className="pl-header">
           <div className="pl-container pl-header-inner">
             <Link to="/" className="pl-brand">
-              <span className="pl-logo" aria-hidden="true">
-                +
-              </span>
+              <BrandLogo size={46} />
               <span>
                 <strong>{BRAND_NAME}</strong>
                 <small>{BRAND_SUB}</small>

@@ -15,6 +15,7 @@ Thông tin bác sĩ là dữ liệu mẫu cho đồ án, không phải bác sĩ 
 | bac-si-5.jpg | pexels-hi-u-le-921253873-38618420 | Hi U Le | Nữ | BS. Trần Thu Hương | https://www.pexels.com/photo/38618420/ |
 | bac-si-6.jpg | pexels-kooldark-15641080 | kooldark | Nữ | BS. Lê Thảo Vy | https://www.pexels.com/photo/15641080/ |
 
+
 ## Thông tin bác sĩ
 
 | Họ tên | Email | Số điện thoại | Chuyên khoa | Kinh nghiệm (năm) | Mô tả |
