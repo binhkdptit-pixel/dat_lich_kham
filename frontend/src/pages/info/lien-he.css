@@ -1,0 +1,73 @@
+.lh-root { padding-bottom: 8px; }
+.lh-container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+.lh-hero { background: linear-gradient(120deg, #0c2a5c, #143a78); color: #fff; padding: 48px 0 84px; }
+.lh-crumb { font-size: 13px; color: #aebbd3; margin: 0 0 14px; }
+.lh-crumb a { color: #aebbd3; text-decoration: none; }
+.lh-hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: 36px; margin: 0 0 12px; color: #fff; }
+.lh-lead { color: #cfd9ea; font-size: 16px; line-height: 1.7; max-width: 640px; margin: 0; }
+
+.lh-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: -40px; position: relative; z-index: 2; }
+.lh-card {
+  background: #fff; border: 1px solid #e3e8ef; border-radius: 16px; padding: 18px;
+  box-shadow: 0 10px 24px rgba(12, 42, 92, 0.08); display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.lh-ic {
+  width: 40px; height: 40px; border-radius: 11px; background: #fff3e6; color: #d96d12;
+  display: grid; place-items: center; font-weight: 700; margin-bottom: 8px;
+}
+.lh-card b { color: #0c2a5c; font-size: 15px; }
+.lh-card a { color: #0c2a5c; font-weight: 700; font-size: 14.5px; text-decoration: none; word-break: break-all; }
+.lh-card a:hover { text-decoration: underline; }
+.lh-text { font-size: 14px; color: #1b2a3a; }
+.lh-card small { font-size: 12.5px; color: #5d6b7c; line-height: 1.5; }
+
+.lh-cols { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; padding: 28px 0 56px; }
+.lh-cols > * { min-width: 0; }
+.lh-map {
+  height: 260px; border-radius: 16px; background: linear-gradient(135deg, #dfe9f7, #b9cde9);
+  display: flex; align-items: flex-end;
+}
+.lh-map span { background: rgba(255, 255, 255, 0.9); font-size: 12.5px; font-weight: 600; color: #0c2a5c; padding: 6px 10px; border-radius: 8px; margin: 12px; }
+.lh-info { background: #fff; border: 1px solid #e3e8ef; border-radius: 16px; padding: 20px 22px; margin-top: 16px; }
+.lh-info h3 { margin: 0 0 10px; font-family: Georgia, serif; color: #0c2a5c; font-size: 19px; }
+.lh-info p { margin: 0 0 8px; font-size: 14px; color: #5d6b7c; line-height: 1.6; }
+.lh-row { display: flex; justify-content: space-between; gap: 12px; border-top: 1px dashed #e3e8ef; padding: 9px 0; font-size: 14px; }
+.lh-row span { color: #5d6b7c; }
+.lh-row b { color: #1b2a3a; text-align: right; }
+.lh-btn-line {
+  display: inline-flex; margin-top: 12px; border: 1.5px solid #0c2a5c; color: #0c2a5c; font-weight: 700;
+  font-size: 14px; padding: 9px 16px; border-radius: 999px; text-decoration: none;
+}
+.lh-btn-line:hover { background: #0c2a5c; color: #fff; }
+
+.lh-form { background: #fff; border: 1px solid #e3e8ef; border-radius: 16px; padding: 22px; position: sticky; top: 130px; }
+.lh-form h3 { margin: 0 0 14px; font-family: Georgia, serif; color: #0c2a5c; font-size: 19px; }
+.lh-form label { display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin: 0 0 6px; }
+.lh-form input, .lh-form select, .lh-form textarea {
+  width: 100%; border: 1.5px solid #dfe5ee; border-radius: 10px; padding: 10px 12px; font: inherit;
+  font-size: 14px; color: #1b2a3a; background: #fff; margin-bottom: 12px;
+}
+.lh-form input:focus, .lh-form select:focus, .lh-form textarea:focus {
+  outline: none; border-color: #0f9d58; box-shadow: 0 0 0 3px rgba(15, 157, 88, 0.14);
+}
+.lh-form textarea { min-height: 100px; resize: vertical; }
+.lh-btn {
+  width: 100%; background: #f58220; color: #fff; border: 0; border-radius: 999px; padding: 12px;
+  font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+}
+.lh-btn:hover { background: #d96d12; }
+.lh-err { background: #fdecec; color: #b42318; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin: 0 0 12px; }
+.lh-ok { background: #e6f5ec; color: #137333; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin: 0 0 12px; line-height: 1.55; }
+
+@media (max-width: 900px) {
+  .lh-cols { grid-template-columns: minmax(0, 1fr); }
+  .lh-form { position: static; }
+  .lh-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lh-hero h1 { font-size: 30px; }
+}
+@media (max-width: 600px) {
+  .lh-cards { grid-template-columns: minmax(0, 1fr); margin-top: -30px; }
+  .lh-hero { padding: 36px 0 70px; }
+  .lh-hero h1 { font-size: 26px; }
+  .lh-form { padding: 18px; }
+}
