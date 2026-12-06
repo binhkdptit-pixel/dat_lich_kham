@@ -1,0 +1,75 @@
+.dv-root { padding-bottom: 8px; }
+.dv-container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+.dv-hero { background: linear-gradient(120deg, #0c2a5c, #143a78); color: #fff; padding: 52px 0 60px; }
+.dv-crumb { font-size: 13px; color: #aebbd3; margin: 0 0 14px; }
+.dv-crumb a { color: #aebbd3; text-decoration: none; }
+.dv-hero h1 { font-family: Georgia, "Times New Roman", serif; font-size: 38px; margin: 0 0 12px; color: #fff; }
+.dv-lead { color: #cfd9ea; font-size: 16px; line-height: 1.7; max-width: 660px; margin: 0; }
+
+.dv-chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 28px 0 24px; }
+.dv-chips button {
+  padding: 8px 15px; border-radius: 999px; border: 1.5px solid #e3e8ef; background: #fff;
+  color: #1b2a3a; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.dv-chips button:hover { border-color: #b8c7dc; }
+.dv-chips button.on { background: #0c2a5c; border-color: #0c2a5c; color: #fff; }
+
+.dv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.dv-card {
+  background: #fff; border: 1px solid #e3e8ef; border-radius: 16px; overflow: hidden;
+  display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s;
+}
+.dv-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(8, 38, 93, 0.08); }
+.dv-photo { position: relative; margin: 0; height: 160px; background: linear-gradient(135deg, #dfe9f7, #b9cde9); }
+.dv-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dv-photo figcaption {
+  position: absolute; left: 12px; bottom: 12px; background: rgba(255, 255, 255, 0.9);
+  font-size: 12px; font-weight: 600; color: #0c2a5c; padding: 5px 9px; border-radius: 8px;
+}
+.dv-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.dv-tag { align-self: flex-start; background: #fff3e6; color: #d96d12; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.dv-body h3 { margin: 2px 0 0; font-size: 17px; color: #0c2a5c; }
+.dv-body p { margin: 0; font-size: 13.5px; color: #5d6b7c; line-height: 1.6; }
+.dv-meta { font-size: 12.5px; color: #1b2a3a; background: #f4f7fb; border-radius: 8px; padding: 7px 10px; }
+.dv-more { background: #f9fbff; border: 1px dashed #c9d6e8; border-radius: 10px; padding: 10px 12px; }
+.dv-more b { display: block; font-size: 13px; color: #0c2a5c; margin-bottom: 4px; }
+.dv-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
+
+.dv-btn {
+  display: inline-flex; align-items: center; justify-content: center; background: #f58220; color: #fff;
+  font: inherit; font-weight: 700; font-size: 14px; padding: 9px 18px; border-radius: 999px;
+  border: 1.5px solid #f58220; text-decoration: none; cursor: pointer;
+}
+.dv-btn:hover { background: #d96d12; border-color: #d96d12; }
+.dv-btn-line {
+  display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #d96d12;
+  font: inherit; font-weight: 700; font-size: 14px; padding: 8px 16px; border-radius: 999px;
+  border: 1.5px solid #f58220; cursor: pointer;
+}
+.dv-btn-line:hover { background: #fff4ea; }
+.dv-empty { color: #5d6b7c; text-align: center; padding: 40px 0; }
+
+.dv-cta {
+  margin: 36px 0 56px; background: linear-gradient(120deg, #0c2a5c, #143a78); color: #fff;
+  border-radius: 20px; padding: 36px 40px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+}
+.dv-cta h3 { margin: 0 0 6px; font-family: Georgia, serif; font-size: 24px; color: #fff; }
+.dv-cta p { margin: 0; color: #cfd9ea; font-size: 15px; line-height: 1.6; }
+.dv-cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.dv-btn-line-dark {
+  display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #fff; color: #fff;
+  font-weight: 700; font-size: 14.5px; padding: 12px 22px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .dv-grid { grid-template-columns: 1fr 1fr; }
+  .dv-hero h1 { font-size: 32px; }
+}
+@media (max-width: 600px) {
+  .dv-grid { grid-template-columns: 1fr; }
+  .dv-hero { padding: 36px 0 44px; }
+  .dv-hero h1 { font-size: 28px; }
+  .dv-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 22px 0 18px; padding-bottom: 4px; }
+  .dv-chips button { flex: none; }
+  .dv-cta { padding: 26px 22px; }
+}

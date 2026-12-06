@@ -1,3 +1,4 @@
+import DichVuPage from "./DichVuPage";
 import GioiThieuPage from "./GioiThieuPage";
 // Các trang thông tin của phòng khám. Nội dung sẽ được bổ sung sau, cấu trúc đã sẵn.
 function InfoPage({ title, intro }: { title: string; intro: string }) {
@@ -16,7 +17,7 @@ export function GioiThieu() {
   return <GioiThieuPage />;
 }
 export function DichVu() {
-  return <InfoPage title="Dịch vụ y tế" intro="Các dịch vụ khám và điều trị của phòng khám." />;
+  return <DichVuPage />;
 }
 export function SongKhoe() {
   return <InfoPage title="Sống khoẻ" intro="Kiến thức chăm sóc sức khoẻ hằng ngày." />;
