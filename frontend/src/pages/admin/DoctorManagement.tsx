@@ -232,6 +232,17 @@ export default function DoctorManagement() {
               <input value={form.name} onChange={update("name")} />
           </Field>
 
+          <Field label="Chuyên khoa *">
+            <select value={form.specialty} onChange={update("specialty")}>
+              <option value="">-- Chọn chuyên khoa --</option>
+              {specialties.map((s) => (
+                <option key={s._id} value={s._id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+
           {!editing && (
             <>
               <Field label="Email *">
