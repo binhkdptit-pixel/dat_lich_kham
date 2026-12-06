@@ -1,3 +1,4 @@
+import HoTroPage from "./HoTroPage";
 import CamNangPage from "./CamNangPage";
 import DichVuPage from "./DichVuPage";
 import GioiThieuPage from "./GioiThieuPage";
@@ -27,7 +28,7 @@ export function HoiDap() {
   return <InfoPage title="Hỏi đáp chuyên gia" intro="Gửi câu hỏi và nhận tư vấn từ bác sĩ." />;
 }
 export function HoTro() {
-  return <InfoPage title="Hỗ trợ khách hàng" intro="Hướng dẫn đặt lịch, thanh toán và giải đáp thắc mắc." />;
+  return <HoTroPage />;
 }
 export function TinTuc() {
   return <InfoPage title="Tin tức" intro="Tin tức và thông báo từ phòng khám." />;
