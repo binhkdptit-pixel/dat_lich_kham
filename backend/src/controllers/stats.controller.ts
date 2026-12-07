@@ -11,25 +11,37 @@ const todayLabel = () => {
 };
 
 // GET /api/stats  (chỉ admin)
+// GET /api/stats  (chỉ admin)
 export async function getStats(_req: Request, res: Response) {
-  const [doctors, patients, byStatus, todayAppointments] = await Promise.all([
-    Doctor.countDocuments(),
-    User.countDocuments({ role: "patient" }),
-    // đếm số lịch theo từng trạng thái bằng một truy vấn aggregate
-    Appointment.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
-    Appointment.find({ date: todayLabel() })
-      .populate({
-        path: "doctor",
-        select: "user specialty",
-        populate: [
-          { path: "user", select: "name" },
-          { path: "specialty", select: "name" },
-        ],
-      })
-      .sort({ timeSlot: 1 }),
-  ]);
+  const populateDoctor = {
+    path: "doctor",
+    select: "user specialty",
+    populate: [
+      { path: "user", select: "name" },
+      { path: "specialty", select: "name" },
+    ],
+  };
 
-  // trạng thái chưa có lịch nào vẫn phải trả về 0
+  const [doctors, patients, byStatus, todayAppointments, upcoming] =
+    await Promise.all([
+      Doctor.countDocuments(),
+      User.countDocuments({ role: "patient" }),
+      Appointment.aggregate([
+        { $group: { _id: "$status", count: { $sum: 1 } } },
+      ]),
+      Appointment.find({ date: todayLabel() })
+        .populate(populateDoctor)
+        .sort({ timeSlot: 1 }),
+      // lịch chờ xử lý từ hôm nay trở đi, gần nhất trước
+      Appointment.find({
+        date: { $gte: todayLabel() },
+        status: { $in: ["pending", "confirmed"] },
+      })
+        .populate(populateDoctor)
+        .sort({ date: 1, timeSlot: 1 })
+        .limit(20),
+    ]);
+
   const appointments: Record<string, number> = {
     pending: 0,
     confirmed: 0,
@@ -44,5 +56,6 @@ export async function getStats(_req: Request, res: Response) {
     appointments,
     total: Object.values(appointments).reduce((a, b) => a + b, 0),
     today: todayAppointments,
+    upcoming,
   });
 }
