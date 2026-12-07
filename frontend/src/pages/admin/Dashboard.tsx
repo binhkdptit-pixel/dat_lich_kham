@@ -18,6 +18,7 @@ interface Stats {
   total: number; // tổng số lịch hẹn
   appointments: Record<AppointmentStatus, number>; // số lịch theo từng trạng thái (Record<AppointmentStatus, number>)
   today: AppointmentItem[]; // danh sách lịch hôm nay
+  upcoming: AppointmentItem[]; // THÊM DÒNG NÀY
 }
 
 // dữ liệu giả cho chế độ VITE_USE_MOCK=true (chưa có lịch hẹn thật trong database)
@@ -26,6 +27,7 @@ const MOCK_STATS: Stats = {
   patients: 12,
   total: 6,
   appointments: { pending: 2, confirmed: 2, completed: 1, cancelled: 1 },
+  upcoming: [],
   today: [
     {
       _id: "t1",
@@ -61,6 +63,7 @@ const MOCK_STATS: Stats = {
 };
 
 const COLUMNS: Column<AppointmentItem>[] = [
+  { key: "date", header: "Ngày", width: "130px" },
   { key: "timeSlot", header: "Giờ", width: "80px" },
   {
     key: "patient",
@@ -102,6 +105,7 @@ export default function Dashboard() {
         setStats({
           ...data,
           today: (data.today as any[]).map(toAppointmentItem),
+          upcoming: ((data.upcoming ?? []) as any[]).map(toAppointmentItem),
         }),
       )
       .catch((e) => setError(errorMessage(e, "Không tải được thống kê")))
